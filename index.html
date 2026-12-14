@@ -9,15 +9,31 @@
     <title>ChronoLieux - Analyse de vos temps de présence Google Maps</title>
     <meta name="description" content="Calculez et analysez le temps passé dans vos différents lieux à partir de votre historique de positions Google Maps.">
 
+    <!-- Nettoyage de Cache Automatique -->
+    <script>
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.getRegistrations().then(function(registrations) {
+                for (let registration of registrations) {
+                    registration.unregister();
+                }
+            });
+        }
+        if ('caches' in window) {
+            caches.keys().then(function(names) {
+                for (let name of names) caches.delete(name);
+            });
+        }
+    </script>
+
     <!-- PWA Meta -->
-    <link rel="manifest" href="manifest.json">
+    <link rel="manifest" href="manifest.json?v=6">
     <meta name="theme-color" content="#4f46e5">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="ChronoLieux">
 
-    <!-- Style -->
-    <link rel="stylesheet" href="styles.css?v=5">
+    <!-- Style avec Cache Busting -->
+    <link rel="stylesheet" href="styles.css?v=6">
 
     <!-- Chart.js CDN -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -100,7 +116,7 @@
 
                     <div class="file-btn-wrapper">
                         <label for="file-input" class="btn btn-primary btn-lg">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="3"></line></svg>
                             📂 Sélectionner mon fichier d'historique (.json)
                         </label>
                         <input type="file" id="file-input" accept=".json" multiple hidden>
@@ -147,7 +163,7 @@
 
                         <!-- Fast-tap Chips pour mobile -->
                         <div id="quick-place-chips" class="quick-chips-container">
-                            <!-- Injected dynamically: [📍 Tous les lieux] [Anjou Etude] [Carrefour...] -->
+                            <!-- Injected dynamically -->
                         </div>
                     </div>
 
@@ -339,15 +355,6 @@
         </div>
     </div>
 
-    <script src="app.js?v=5"></script>
-    <script>
-        if ('serviceWorker' in navigator) {
-            navigator.serviceWorker.getRegistrations().then(registrations => {
-                for (let reg of registrations) {
-                    reg.unregister();
-                }
-            });
-        }
-    </script>
+    <script src="app.js?v=6"></script>
 </body>
 </html>

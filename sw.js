@@ -1,4 +1,4 @@
-const CACHE_NAME = 'chronolieux-v2';
+const CACHE_NAME = 'chronolieux-v6';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
@@ -33,7 +33,6 @@ self.addEventListener('activate', (event) => {
 });
 
 self.addEventListener('fetch', (event) => {
-  // Stratégie Network First pour toujours avoir la dernière version des fichiers
   event.respondWith(
     fetch(event.request)
       .then((networkResponse) => {
