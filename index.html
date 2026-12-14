@@ -6,7 +6,7 @@
     <meta http-equiv="cache-control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
-    <title>ChronoLieux - Anayse de vos temps de présence Google Maps</title>
+    <title>ChronoLieux - Analyse de vos temps de présence Google Maps</title>
     <meta name="description" content="Calculez et analysez le temps passé dans vos différents lieux à partir de votre historique de positions Google Maps.">
 
     <!-- PWA Meta -->
@@ -17,13 +17,10 @@
     <meta name="apple-mobile-web-app-title" content="ChronoLieux">
 
     <!-- Style -->
-    <link rel="stylesheet" href="styles.css?v=3">
+    <link rel="stylesheet" href="styles.css?v=4">
 
     <!-- Chart.js CDN -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-
-    <!-- Google Identity Services -->
-    <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
 
@@ -40,12 +37,12 @@
             <div class="header-actions">
                 <div id="google-user-profile" class="user-profile hidden">
                     <div class="avatar-placeholder" id="avatar-initials">J</div>
-                    <span id="user-name" class="user-name">jeclos26@gmail.com</span>
-                    <button id="btn-logout-google" class="btn btn-secondary btn-sm">Déconnexion</button>
+                    <span id="user-name" class="user-name">Mon Historique</span>
+                    <button id="btn-logout-google" class="btn btn-secondary btn-sm">Changer</button>
                 </div>
                 <button id="btn-help" class="btn btn-outline-header">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
-                    <span>Aide</span>
+                    <span>Guide d'export</span>
                 </button>
             </div>
         </div>
@@ -56,74 +53,69 @@
         <!-- Banner Confidentialité -->
         <div class="privacy-badge">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
-            <span>Vos données restent 100% privées. L'analyse s'effectue directement sur votre appareil.</span>
+            <span>Vos données restent 100% privées. Tout est analysé localement sur votre téléphone.</span>
         </div>
 
-        <!-- Section Connexion & Importation -->
+        <!-- Section Importation Principale -->
         <section id="import-section">
 
-            <!-- Connexion Compte Google Classique -->
-            <div class="card google-login-card">
-                <div class="google-login-header">
-                    <div class="g-icon">
-                        <svg width="32" height="32" viewBox="0 0 24 24">
-                            <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
-                            <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
-                            <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"/>
-                            <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"/>
-                        </svg>
-                    </div>
+            <!-- Guide d'exportation rapide des vraies données Google Maps -->
+            <div class="card export-guide-card">
+                <div class="guide-header">
+                    <div class="guide-icon">📱</div>
                     <div>
-                        <h2>Connexion à votre Compte Google</h2>
-                        <p>Saisissez votre adresse Google pour charger votre historique de lieux et périodes.</p>
+                        <h2>Comment charger VOS VRAIS lieux de Google Maps ?</h2>
+                        <p>Comme vos trajets sont enregistrés sur votre téléphone (ex: <em>Anjou Etude, Carrefour...</em>), voici comment les charger en 30 secondes :</p>
                     </div>
                 </div>
 
-                <form id="login-form" class="login-form">
-                    <div class="filter-group">
-                        <label for="google-email-input">Adresse e-mail Google :</label>
-                        <input type="email" id="google-email-input" class="form-control" placeholder="ex: votre.nom@gmail.com" required>
+                <div class="steps-grid">
+                    <div class="step-card">
+                        <span class="step-num">1</span>
+                        <p>Ouvrez l'application <strong>Google Maps</strong> sur votre téléphone > appuyez sur votre profil > <strong>Vos trajets</strong>.</p>
                     </div>
-
-                    <div class="filter-group">
-                        <label for="google-password-input">Mot de passe :</label>
-                        <input type="password" id="google-password-input" class="form-control" placeholder="••••••••••••" required>
+                    <div class="step-card">
+                        <span class="step-num">2</span>
+                        <p>Appuyez sur <strong>⚙️ Paramètres</strong> (en haut) > <strong>Exporter les données de la Timeline</strong>.</p>
                     </div>
-
-                    <div class="form-actions">
-                        <button type="submit" id="btn-submit-login" class="btn btn-primary btn-block">
-                            <svg width="20" height="20" viewBox="0 0 24 24"><path fill="#ffffff" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/></svg>
-                            Se connecter & Charger mon historique
-                        </button>
+                    <div class="step-card">
+                        <span class="step-num">3</span>
+                        <p>Sélectionnez le fichier <code>.json</code> exporté ci-dessous !</p>
                     </div>
-                </form>
-
-                <div id="google-status" class="google-status-msg hidden"></div>
+                </div>
             </div>
 
-            <!-- Alternative : Glisser-déposer de fichier -->
-            <div class="card import-card">
-                <div class="divider"><span>OU d&eacute;poser un fichier d'historique JSON</span></div>
+            <!-- Zone d'Import de Fichier (Mise en avant) -->
+            <div class="card import-card highlight-import">
                 <div class="drop-zone" id="drop-zone">
                     <div class="drop-icon">
-                        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
                             <polyline points="17 8 12 3 7 8"></polyline>
                             <line x1="12" y1="3" x2="12" y2="15"></line>
                         </svg>
                     </div>
-                    <h3>Glissez un fichier de positions (ex: Timeline.json)</h3>
+                    <h2>Charger mon fichier d'historique Google Maps</h2>
+                    <p>Sélectionnez votre fichier d'exportation <code>Timeline.json</code> ou <code>visites.json</code></p>
+
                     <div class="file-btn-wrapper">
-                        <label for="file-input" class="btn btn-secondary btn-sm">
-                            Parcourir vos fichiers
+                        <label for="file-input" class="btn btn-primary btn-lg">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+                            📂 Sélectionner mon fichier d'historique (.json)
                         </label>
                         <input type="file" id="file-input" accept=".json" multiple hidden>
+                    </div>
+
+                    <div class="demo-fallback">
+                        <button id="btn-demo-load" class="btn btn-secondary btn-sm">
+                            ⚡ Voir la démo avec des données d'exemple
+                        </button>
                     </div>
                 </div>
 
                 <div id="loading-indicator" class="loading-indicator hidden">
                     <div class="spinner"></div>
-                    <p id="loading-text">Analyse de vos positions en cours...</p>
+                    <p id="loading-text">Analyse de vos lieux et temps de présence...</p>
                 </div>
             </div>
 
@@ -138,7 +130,7 @@
                     <h3>Sélection du Lieu & de la Période</h3>
                     <button id="btn-reimport" class="btn btn-secondary btn-sm">
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"></polyline><polyline points="23 20 23 14 17 14"></polyline><path d="M20.49 9A9 9 0 0 0 5.64 5.64L1 10m22 4l-4.64 4.36A9 9 0 0 1 3.51 15"></path></svg>
-                        Changer de compte
+                        Charger un autre fichier
                     </button>
                 </div>
 
@@ -160,7 +152,7 @@
                             <option value="all">Toute la période disponible</option>
                             <option value="this-month">Ce mois-ci</option>
                             <option value="last-month">Le mois dernier</option>
-                            <option value="this-year">Cette année (2024)</option>
+                            <option value="this-year">Cette année</option>
                             <option value="last-year">L'année dernière</option>
                             <option value="custom">Plage de dates sur mesure...</option>
                         </select>
@@ -181,7 +173,7 @@
                     <!-- Recherche libre -->
                     <div class="filter-group filter-search">
                         <label for="search-input">Rechercher une adresse / mot-clé :</label>
-                        <input type="text" id="search-input" class="form-control" placeholder="ex: Travail, Paris, Rue...">
+                        <input type="text" id="search-input" class="form-control" placeholder="ex: Anjou Etude, Carrefour, Segré...">
                     </div>
 
                     <!-- Groupement -->
@@ -221,7 +213,7 @@
 
                 <div class="kpi-card">
                     <div class="kpi-icon icon-amber">
-                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 1 0 7.75"></path></svg>
                     </div>
                     <div class="kpi-content">
                         <span class="kpi-title">Nombre de Visites Totales</span>
@@ -295,21 +287,22 @@
     <div id="help-modal" class="modal-backdrop hidden">
         <div class="modal-content card">
             <div class="modal-header">
-                <h2>Aide & Information</h2>
+                <h2>Comment charger vos données Google Maps ?</h2>
                 <button id="btn-close-modal" class="btn-icon">&times;</button>
             </div>
             <div class="modal-body">
-                <p style="margin-bottom:1rem; color:var(--text-muted)">
-                    ChronoLieux permet de compiler vos temps de présence dans vos différents lieux à partir de votre compte Google ou de vos fichiers d'historique Google Maps.
-                </p>
                 <ol class="help-steps">
                     <li>
-                        <strong>Connexion directe :</strong>
-                        <p>Entrez vos identifiants Google pour charger automatiquement les lieux et la période de votre compte.</p>
+                        <strong>Ouvrir Google Maps sur téléphone :</strong>
+                        <p>Allez dans votre profil > <strong>Vos trajets</strong>.</p>
                     </li>
                     <li>
-                        <strong>Fichier d'historique local :</strong>
-                        <p>Vous pouvez aussi déposer directement vos fichiers d'exportation `.json` issus de Google Maps Timeline.</p>
+                        <strong>Exporter vos trajets :</strong>
+                        <p>Appuyez sur <strong>⚙️ Paramètres</strong> > <strong>Exporter les données de la Timeline</strong>.</p>
+                    </li>
+                    <li>
+                        <strong>Charger le fichier JSON :</strong>
+                        <p>Revenez ici, cliquez sur <strong>Sélectionner mon fichier d'historique</strong> et choisissez le fichier téléchargé !</p>
                     </li>
                 </ol>
             </div>
@@ -346,7 +339,7 @@
         </div>
     </div>
 
-    <script src="app.js?v=3"></script>
+    <script src="app.js?v=4"></script>
     <script>
         if ('serviceWorker' in navigator) {
             navigator.serviceWorker.getRegistrations().then(registrations => {

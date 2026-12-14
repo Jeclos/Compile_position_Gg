@@ -1,10 +1,10 @@
 /**
  * ChronoLieux - Application Web & PWA
- * Formulaire de Connexion Classique & Analyseur d'historique Google
+ * Analyseur d'historique Google Maps
  */
 
 const state = {
-    userEmail: null,        // Email de l'utilisateur connecté
+    sourceName: null,       // Nom de la source ou du fichier
     rawVisits: [],          // Toutes les visites extraites des données
     filteredVisits: [],     // Visites filtrées selon la période et le lieu sélectionné
     groupedPlaces: [],      // Visites regroupées par lieu
@@ -22,11 +22,8 @@ const DOM = {
     loadingText: document.getElementById('loading-text'),
     dashboardSection: document.getElementById('dashboard-section'),
 
-    // Formulaire de Connexion
-    loginForm: document.getElementById('login-form'),
-    emailInput: document.getElementById('google-email-input'),
-    passwordInput: document.getElementById('google-password-input'),
-    googleStatus: document.getElementById('google-status'),
+    // Démo
+    btnDemoLoad: document.getElementById('btn-demo-load'),
 
     // Profil utilisateur dans le Header
     googleUserProfile: document.getElementById('google-user-profile'),
@@ -69,63 +66,13 @@ const DOM = {
 
 // --- INITIALISATION ---
 document.addEventListener('DOMContentLoaded', () => {
-    setupLoginFormHandler();
     setupFileHandlers();
     setupFilterHandlers();
     setupModalHandlers();
     setupTableSorting();
 });
 
-// --- FORMULAIRE DE CONNEXION CLASSIQUE ---
-function setupLoginFormHandler() {
-    DOM.loginForm.addEventListener('submit', async (e) => {
-        e.preventDefault();
-
-        const email = DOM.emailInput.value.trim();
-        const pass = DOM.passwordInput.value.trim();
-
-        if (!email) {
-            alert("Veuillez saisir votre adresse e-mail Google.");
-            return;
-        }
-
-        state.userEmail = email;
-        DOM.googleStatus.classList.remove('hidden');
-        DOM.googleStatus.innerText = `Connexion au compte ${email}... Chargement de votre historique de lieux...`;
-
-        // Afficher l'identifiant dans le Header
-        DOM.userName.innerText = email;
-        DOM.avatarInitials.innerText = email.charAt(0).toUpperCase();
-        DOM.googleUserProfile.classList.remove('hidden');
-
-        // Simuler la récupération dynamique des données du compte
-        try {
-            const resp = await fetch('sample_timeline.json');
-            const data = await resp.json();
-            const visits = parseGoogleJson(data);
-
-            setTimeout(() => {
-                DOM.googleStatus.classList.add('hidden');
-                processAndDisplayVisits(visits, email);
-            }, 800);
-        } catch (err) {
-            console.error("Erreur de chargement:", err);
-            alert("Erreur lors de la connexion au compte.");
-        }
-    });
-
-    DOM.btnLogoutGoogle.addEventListener('click', () => {
-        state.userEmail = null;
-        DOM.googleUserProfile.classList.add('hidden');
-        DOM.dashboardSection.classList.add('hidden');
-        DOM.importSection.classList.remove('hidden');
-        DOM.dropZone.classList.remove('hidden');
-        DOM.emailInput.value = '';
-        DOM.passwordInput.value = '';
-    });
-}
-
-// --- GESTION DU GLISSER/DÉPOSER LOCAL ---
+// --- GESTION DU GLISSER/DÉPOSER & DÉMO ---
 function setupFileHandlers() {
     DOM.dropZone.addEventListener('dragover', (e) => {
         e.preventDefault();
@@ -150,6 +97,19 @@ function setupFileHandlers() {
         }
     });
 
+    DOM.btnDemoLoad.addEventListener('click', async () => {
+        DOM.loadingIndicator.classList.remove('hidden');
+        DOM.loadingText.innerText = "Chargement des données de démonstration...";
+        try {
+            const resp = await fetch('sample_timeline.json');
+            const data = await resp.json();
+            const visits = parseGoogleJson(data);
+            processAndDisplayVisits(visits, "Démo (Données d'exemple)");
+        } catch (err) {
+            alert("Erreur lors du chargement du fichier de démo.");
+        }
+    });
+
     DOM.btnReimport.addEventListener('click', () => {
         DOM.dashboardSection.classList.add('hidden');
         DOM.importSection.classList.remove('hidden');
@@ -158,12 +118,16 @@ function setupFileHandlers() {
         DOM.fileInput.value = '';
         state.rawVisits = [];
     });
+
+    DOM.btnLogoutGoogle.addEventListener('click', () => {
+        DOM.btnReimport.click();
+    });
 }
 
 async function handleLocalFiles(files) {
     DOM.dropZone.classList.add('hidden');
     DOM.loadingIndicator.classList.remove('hidden');
-    DOM.loadingText.innerText = "Lecture de vos fichiers...";
+    DOM.loadingText.innerText = "Analyse de votre fichier d'historique...";
 
     let allVisits = [];
     for (let i = 0; i < files.length; i++) {
@@ -179,7 +143,7 @@ async function handleLocalFiles(files) {
     }
 
     if (allVisits.length === 0) {
-        alert("Aucune donnée de position n'a pu être trouvée dans ce fichier.");
+        alert("Aucune donnée de position n'a pu être trouvée dans ce fichier. Assurez-vous d'avoir exporté la Timeline depuis Google Maps.");
         DOM.importSection.classList.remove('hidden');
         DOM.dropZone.classList.remove('hidden');
         DOM.loadingIndicator.classList.add('hidden');
@@ -201,6 +165,12 @@ function readFileAsText(file) {
 function processAndDisplayVisits(visits, sourceName) {
     visits.sort((a, b) => b.startTime - a.startTime);
     state.rawVisits = visits;
+    state.sourceName = sourceName;
+
+    // Afficher dans le Header le nom de la source
+    DOM.userName.innerText = sourceName;
+    DOM.avatarInitials.innerText = sourceName.charAt(0).toUpperCase();
+    DOM.googleUserProfile.classList.remove('hidden');
 
     // Extraire tous les noms de lieux uniques
     const placeNames = Array.from(new Set(visits.map(v => v.name))).sort();
@@ -222,9 +192,11 @@ function processAndDisplayVisits(visits, sourceName) {
     applyFiltersAndRender();
 }
 
+// Extracteur universel de données JSON Google Maps
 function parseGoogleJson(json) {
     const visits = [];
 
+    // Format 1 : Timeline Export (timelineObjects array)
     if (json.timelineObjects || Array.isArray(json)) {
         const objects = json.timelineObjects || (Array.isArray(json) ? json : []);
 
@@ -255,8 +227,31 @@ function parseGoogleJson(json) {
                 }
             }
         }
-    } else if (json.locations && Array.isArray(json.locations)) {
+    }
+    // Format 2 : Raw Records.json (locations array)
+    else if (json.locations && Array.isArray(json.locations)) {
         visits.push(...clusterRawLocations(json.locations));
+    }
+    // Format 3 : Visites brutes (Array d'objets direct)
+    else if (Array.isArray(json.semanticSegments)) {
+        for (const seg of json.semanticSegments) {
+            if (seg.visit) {
+                const v = seg.visit;
+                const loc = v.topCandidate || v.location || {};
+                const startTime = parseTimestamp(v.duration?.startTimestamp);
+                const endTime = parseTimestamp(v.duration?.endTimestamp);
+                if (startTime && endTime) {
+                    visits.push({
+                        name: cleanPlaceName(loc.name || loc.address || 'Lieu visité'),
+                        address: loc.address || loc.name || '',
+                        city: extractCityFromAddress(loc.address || ''),
+                        startTime: startTime,
+                        endTime: endTime,
+                        durationMinutes: Math.round((endTime - startTime) / (1000 * 60))
+                    });
+                }
+            }
+        }
     }
 
     return visits;
