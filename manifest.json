@@ -1,0 +1,17 @@
+{
+  "name": "ChronoLieux - Analyse Temps Google Maps",
+  "short_name": "ChronoLieux",
+  "description": "Analysez et compilez le temps passé dans vos différents lieux à partir de votre historique Google Maps.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#4f46e5",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%234f46e5'/><path d='M50 20a24 24 0 0 0-24 24c0 16 24 36 24 36s24-20 24-36a24 24 0 0 0-24-24zm0 32a8 8 0 1 1 0-16 8 8 0 0 1 0 16z' fill='white'/></svg>",
+      "sizes": "192x192 512x512",
+      "type": "image/svg+xml"
+    }
+  ]
+}
