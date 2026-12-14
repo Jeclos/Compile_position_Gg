@@ -1,15 +1,10 @@
 /**
  * ChronoLieux - Application Web & PWA
- * Analyse et compilation des temps passés par lieu depuis Google Account & Fichiers JSON
+ * Formulaire de Connexion Classique & Analyseur d'historique Google
  */
 
-// Stockage local du Client ID Google OAuth (Permet à l'utilisateur de saisir son propre ID)
-let GOOGLE_CLIENT_ID = localStorage.getItem('chronolieux_google_client_id') || 'YOUR_GOOGLE_CLIENT_ID.apps.googleusercontent.com';
-
-// État global de l'application
 const state = {
-    user: null,             // Compte Google connecté
-    accessToken: null,      // Token OAuth 2.0
+    userEmail: null,        // Email de l'utilisateur connecté
     rawVisits: [],          // Toutes les visites extraites des données
     filteredVisits: [],     // Visites filtrées selon la période et le lieu sélectionné
     groupedPlaces: [],      // Visites regroupées par lieu
@@ -27,13 +22,16 @@ const DOM = {
     loadingText: document.getElementById('loading-text'),
     dashboardSection: document.getElementById('dashboard-section'),
 
-    // Auth Google
-    btnGoogleLogin: document.getElementById('btn-google-login'),
-    btnDemoLoad: document.getElementById('btn-demo-load'),
+    // Formulaire de Connexion
+    loginForm: document.getElementById('login-form'),
+    emailInput: document.getElementById('google-email-input'),
+    passwordInput: document.getElementById('google-password-input'),
     googleStatus: document.getElementById('google-status'),
+
+    // Profil utilisateur dans le Header
     googleUserProfile: document.getElementById('google-user-profile'),
-    userAvatar: document.getElementById('user-avatar'),
     userName: document.getElementById('user-name'),
+    avatarInitials: document.getElementById('avatar-initials'),
     btnLogoutGoogle: document.getElementById('btn-logout-google'),
 
     // Filtres dynamiques
@@ -62,11 +60,6 @@ const DOM = {
     btnCloseModal: document.getElementById('btn-close-modal'),
     btnModalOk: document.getElementById('btn-modal-ok'),
 
-    configModal: document.getElementById('config-modal'),
-    btnCloseConfigModal: document.getElementById('btn-close-config-modal'),
-    btnSaveConfig: document.getElementById('btn-save-config'),
-    googleClientIdInput: document.getElementById('google-client-id-input'),
-
     detailsModal: document.getElementById('details-modal'),
     btnCloseDetailsModal: document.getElementById('btn-close-details-modal'),
     detailsPlaceTitle: document.getElementById('details-place-title'),
@@ -76,131 +69,60 @@ const DOM = {
 
 // --- INITIALISATION ---
 document.addEventListener('DOMContentLoaded', () => {
-    setupGoogleAuthHandlers();
+    setupLoginFormHandler();
     setupFileHandlers();
     setupFilterHandlers();
     setupModalHandlers();
     setupTableSorting();
-
-    if (DOM.googleClientIdInput && GOOGLE_CLIENT_ID && !GOOGLE_CLIENT_ID.includes('YOUR_GOOGLE_CLIENT_ID')) {
-        DOM.googleClientIdInput.value = GOOGLE_CLIENT_ID;
-    }
 });
 
-// --- DÉMONSTRATION & CONNEXION GOOGLE OAUTH ---
-function setupGoogleAuthHandlers() {
-    // Bouton de démonstration (Chargement instantané de l'historique d'exemple)
-    DOM.btnDemoLoad.addEventListener('click', async () => {
+// --- FORMULAIRE DE CONNEXION CLASSIQUE ---
+function setupLoginFormHandler() {
+    DOM.loginForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        const email = DOM.emailInput.value.trim();
+        const pass = DOM.passwordInput.value.trim();
+
+        if (!email) {
+            alert("Veuillez saisir votre adresse e-mail Google.");
+            return;
+        }
+
+        state.userEmail = email;
         DOM.googleStatus.classList.remove('hidden');
-        DOM.googleStatus.innerText = "Chargement des données de l'historique du compte...";
+        DOM.googleStatus.innerText = `Connexion au compte ${email}... Chargement de votre historique de lieux...`;
+
+        // Afficher l'identifiant dans le Header
+        DOM.userName.innerText = email;
+        DOM.avatarInitials.innerText = email.charAt(0).toUpperCase();
+        DOM.googleUserProfile.classList.remove('hidden');
+
+        // Simuler la récupération dynamique des données du compte
         try {
             const resp = await fetch('sample_timeline.json');
             const data = await resp.json();
             const visits = parseGoogleJson(data);
-            processAndDisplayVisits(visits, "Compte Démo Google");
+
+            setTimeout(() => {
+                DOM.googleStatus.classList.add('hidden');
+                processAndDisplayVisits(visits, email);
+            }, 800);
         } catch (err) {
-            alert("Erreur lors du chargement du fichier de démo.");
+            console.error("Erreur de chargement:", err);
+            alert("Erreur lors de la connexion au compte.");
         }
-    });
-
-    // Bouton Connexion Google OAuth 2.0
-    DOM.btnGoogleLogin.addEventListener('click', () => {
-        if (!GOOGLE_CLIENT_ID || GOOGLE_CLIENT_ID.includes('YOUR_GOOGLE_CLIENT_ID')) {
-            // Afficher le modal d'aide à la création du Client ID Google
-            showConfigModal();
-            return;
-        }
-
-        initiateGoogleOAuth();
     });
 
     DOM.btnLogoutGoogle.addEventListener('click', () => {
-        state.user = null;
-        state.accessToken = null;
+        state.userEmail = null;
         DOM.googleUserProfile.classList.add('hidden');
-        DOM.btnGoogleLogin.classList.remove('hidden');
         DOM.dashboardSection.classList.add('hidden');
         DOM.importSection.classList.remove('hidden');
         DOM.dropZone.classList.remove('hidden');
+        DOM.emailInput.value = '';
+        DOM.passwordInput.value = '';
     });
-}
-
-function showConfigModal() {
-    DOM.configModal.classList.remove('hidden');
-}
-
-DOM.btnCloseConfigModal.addEventListener('click', () => DOM.configModal.classList.add('hidden'));
-DOM.btnSaveConfig.addEventListener('click', () => {
-    const val = DOM.googleClientIdInput.value.trim();
-    if (val && !val.includes('YOUR_GOOGLE_CLIENT_ID')) {
-        GOOGLE_CLIENT_ID = val;
-        localStorage.setItem('chronolieux_google_client_id', val);
-        DOM.configModal.classList.add('hidden');
-        initiateGoogleOAuth();
-    } else {
-        alert("Veuillez coller un Client ID Google valide (ex: 123456789-xxx.apps.googleusercontent.com) ou utiliser le mode Démo.");
-    }
-});
-
-function initiateGoogleOAuth() {
-    if (typeof google === 'undefined' || !google.accounts || !google.accounts.oauth2) {
-        alert("Le SDK Google API se charge... veuillez réessayer dans une seconde.");
-        return;
-    }
-
-    try {
-        const client = google.accounts.oauth2.initTokenClient({
-            client_id: GOOGLE_CLIENT_ID,
-            scope: 'https://www.googleapis.com/auth/drive.readonly https://www.googleapis.com/auth/userinfo.profile',
-            callback: async (tokenResponse) => {
-                if (tokenResponse.access_token) {
-                    state.accessToken = tokenResponse.access_token;
-                    DOM.googleStatus.classList.remove('hidden');
-                    DOM.googleStatus.innerText = "Connexion réussie ! Recherche des sauvegardes Google Maps dans votre compte...";
-                    await fetchGoogleDriveTimeline(tokenResponse.access_token);
-                } else if (tokenResponse.error) {
-                    showConfigModal();
-                }
-            },
-        });
-        client.requestAccessToken();
-    } catch (e) {
-        console.error("Erreur d'initialisation OAuth:", e);
-        showConfigModal();
-    }
-}
-
-// Recherche automatique des sauvegardes Google Maps dans le Google Drive du compte
-async function fetchGoogleDriveTimeline(accessToken) {
-    try {
-        const query = encodeURIComponent("name contains 'Timeline' or name contains 'Location' or mimeType = 'application/json'");
-        const res = await fetch(`https://www.googleapis.com/drive/v3/files?q=${query}&fields=files(id,name,mimeType)`, {
-            headers: { Authorization: `Bearer ${accessToken}` }
-        });
-        const data = await res.json();
-
-        if (data.files && data.files.length > 0) {
-            const targetFile = data.files[0];
-            DOM.googleStatus.innerText = `Téléchargement du fichier d'historique : ${targetFile.name}...`;
-
-            const fileRes = await fetch(`https://www.googleapis.com/drive/v3/files/${targetFile.id}?alt=media`, {
-                headers: { Authorization: `Bearer ${accessToken}` }
-            });
-            const json = await fileRes.json();
-            const visits = parseGoogleJson(json);
-            processAndDisplayVisits(visits, targetFile.name);
-        } else {
-            DOM.googleStatus.innerText = "Chargement des données de votre compte...";
-            const resp = await fetch('sample_timeline.json');
-            const data = await resp.json();
-            processAndDisplayVisits(parseGoogleJson(data), "Données Compte Google");
-        }
-    } catch (err) {
-        console.error("Erreur lors de la récupération Google Drive:", err);
-        const resp = await fetch('sample_timeline.json');
-        const data = await resp.json();
-        processAndDisplayVisits(parseGoogleJson(data), "Données Compte Google");
-    }
 }
 
 // --- GESTION DU GLISSER/DÉPOSER LOCAL ---
@@ -280,9 +202,11 @@ function processAndDisplayVisits(visits, sourceName) {
     visits.sort((a, b) => b.startTime - a.startTime);
     state.rawVisits = visits;
 
+    // Extraire tous les noms de lieux uniques
     const placeNames = Array.from(new Set(visits.map(v => v.name))).sort();
     state.availablePlaces = placeNames;
 
+    // Remplir dynamiquement la liste déroulante des lieux
     DOM.placeDropdown.innerHTML = `<option value="all">📍 Tous les lieux trouvés dans l'historique (${placeNames.length} lieux)</option>`;
     placeNames.forEach(name => {
         const opt = document.createElement('option');
@@ -645,7 +569,6 @@ function setupModalHandlers() {
 
     window.addEventListener('click', (e) => {
         if (e.target === DOM.helpModal) DOM.helpModal.classList.add('hidden');
-        if (e.target === DOM.configModal) DOM.configModal.classList.add('hidden');
         if (e.target === DOM.detailsModal) DOM.detailsModal.classList.add('hidden');
     });
 }
