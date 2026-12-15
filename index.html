@@ -26,14 +26,14 @@
     </script>
 
     <!-- PWA Meta -->
-    <link rel="manifest" href="manifest.json?v=6">
+    <link rel="manifest" href="manifest.json?v=8">
     <meta name="theme-color" content="#4f46e5">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="ChronoLieux">
 
-    <!-- Style avec Cache Busting -->
-    <link rel="stylesheet" href="styles.css?v=6">
+    <!-- Style -->
+    <link rel="stylesheet" href="styles.css?v=8">
 
     <!-- Chart.js CDN -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -51,14 +51,16 @@
                 <span>ChronoLieux</span>
             </div>
             <div class="header-actions">
+                <button id="btn-open-config" class="btn btn-secondary btn-sm">
+                    ⚙️ Configuration
+                </button>
                 <div id="google-user-profile" class="user-profile hidden">
                     <div class="avatar-placeholder" id="avatar-initials">J</div>
                     <span id="user-name" class="user-name">Mon Historique</span>
-                    <button id="btn-logout-google" class="btn btn-secondary btn-sm">Changer</button>
                 </div>
                 <button id="btn-help" class="btn btn-outline-header">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
-                    <span>Guide d'export</span>
+                    <span>Guide Google Drive</span>
                 </button>
             </div>
         </div>
@@ -69,34 +71,43 @@
         <!-- Banner Confidentialité -->
         <div class="privacy-badge">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
-            <span>Vos données restent 100% privées. Tout est analysé localement sur votre téléphone.</span>
+            <span>Vos données restent 100% privées. Tout est analysé localement sur votre appareil.</span>
         </div>
 
         <!-- Section Importation Principale -->
         <section id="import-section">
 
-            <!-- Guide d'exportation rapide des vraies données Google Maps -->
+            <!-- Guide d'exportation détaillé Google Maps -> Google Drive -->
             <div class="card export-guide-card">
                 <div class="guide-header">
                     <div class="guide-icon">📱</div>
                     <div>
-                        <h2>Comment charger VOS VRAIS lieux de Google Maps ?</h2>
-                        <p>Comme vos trajets sont enregistrés sur votre téléphone (ex: <em>Anjou Etude, Carrefour...</em>), voici comment les charger en 30 secondes :</p>
+                        <h2>Comment transférer vos données Google Maps ?</h2>
+                        <p>Démarche détaillée pour relier votre historique de trajets :</p>
                     </div>
                 </div>
 
                 <div class="steps-grid">
                     <div class="step-card">
                         <span class="step-num">1</span>
-                        <p>Ouvrez l'application <strong>Google Maps</strong> sur votre téléphone > appuyez sur votre profil > <strong>Vos trajets</strong>.</p>
+                        <div>
+                            <strong>Depuis Google Maps (Téléphone)</strong>
+                            <p>Ouvrez l'application <strong>Google Maps</strong> > appuyez sur votre profil > <strong>Vos trajets</strong>.</p>
+                        </div>
                     </div>
                     <div class="step-card">
                         <span class="step-num">2</span>
-                        <p>Appuyez sur <strong>⚙️ Paramètres</strong> (en haut) > <strong>Exporter les données de la Timeline</strong>.</p>
+                        <div>
+                            <strong>Sauvegarde Google Drive</strong>
+                            <p>Appuyez sur <strong>⚙️ Paramètres</strong> > <strong>Sauvegarder sur Google Drive</strong> ou <strong>Exporter la Timeline</strong>.</p>
+                        </div>
                     </div>
                     <div class="step-card">
                         <span class="step-num">3</span>
-                        <p>Sélectionnez le fichier <code>.json</code> exporté ci-dessous !</p>
+                        <div>
+                            <strong>Charger le fichier .json</strong>
+                            <p>Sélectionnez le fichier <code>Timeline.json</code> dans l'application ci-dessous !</p>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -140,43 +151,34 @@
         <!-- Dashboard d'Analyse -->
         <section id="dashboard-section" class="dashboard-section hidden">
 
-            <!-- Controls & Filtres SIMPLIFIÉS -->
-            <div class="card controls-card">
-                <div class="controls-header">
-                    <h3>Recherche & Sélection des Lieux</h3>
-                    <button id="btn-reimport" class="btn btn-secondary btn-sm">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"></polyline><polyline points="23 20 23 14 17 14"></polyline><path d="M20.49 9A9 9 0 0 0 5.64 5.64L1 10m22 4l-4.64 4.36A9 9 0 0 1 3.51 15"></path></svg>
-                        Autre fichier
-                    </button>
+            <!-- KPI Metric Cards inspirées de votre application Android -->
+            <div class="kpi-purple-grid">
+                <div class="kpi-purple-card">
+                    <span class="kpi-purple-title">Temps total</span>
+                    <span id="kpi-total-time" class="kpi-purple-value">0h 0min</span>
                 </div>
+                <div class="kpi-purple-card">
+                    <span class="kpi-purple-title">Heures sup.</span>
+                    <span id="kpi-overtime" class="kpi-purple-value">0h 0min</span>
+                </div>
+            </div>
+
+            <!-- Controls & Filtres (Période & Emplacement) -->
+            <div class="card controls-card purple-card-bg">
+                <h3>Statistiques</h3>
 
                 <div class="filters-simplified-grid">
 
-                    <!-- 1. Recherche Directe du lieu avec Auto-suggestion -->
-                    <div class="filter-group filter-search-large">
-                        <label for="search-input">🔎 Rechercher directement un lieu :</label>
-                        <div class="search-wrapper">
-                            <input type="text" id="search-input" list="places-datalist" class="form-control form-control-lg" placeholder="Saisissez un nom ou une adresse (ex: Anjou Etude, Carrefour...)" autocomplete="off">
-                            <button id="btn-clear-search" class="btn-clear hidden">&times;</button>
-                        </div>
-                        <datalist id="places-datalist"></datalist>
-
-                        <!-- Fast-tap Chips pour mobile -->
-                        <div id="quick-place-chips" class="quick-chips-container">
-                            <!-- Injected dynamically -->
-                        </div>
-                    </div>
-
-                    <!-- 2. Choix de la Période (Semaine, Semaine -1, Mois, Mois -1, Personnalisé) -->
+                    <!-- Sélection de la Période (Cette semaine, Semaine précédente, Ce mois, Mois précédent, Personnalisé) -->
                     <div class="filter-group">
-                        <label for="period-select">📅 Période :</label>
-                        <select id="period-select" class="form-control">
+                        <label for="period-select">Période</label>
+                        <select id="period-select" class="form-control form-control-purple">
+                            <option value="this-week">Cette semaine</option>
+                            <option value="last-week">Semaine précédente</option>
+                            <option value="this-month">Ce mois</option>
+                            <option value="last-month">Mois précédent</option>
                             <option value="all">Toute la période disponible</option>
-                            <option value="this-week">Semaine (en cours)</option>
-                            <option value="last-week">Semaine -1 (semaine dernière)</option>
-                            <option value="this-month">Mois (en cours)</option>
-                            <option value="last-month">Mois -1 (mois dernier)</option>
-                            <option value="custom">Personnalisé...</option>
+                            <option value="custom">Personnalisé</option>
                         </select>
                     </div>
 
@@ -192,59 +194,41 @@
                         </div>
                     </div>
 
-                    <!-- Regroupement secondaire -->
+                    <!-- Recherche / Emplacement (Tous les lieux ou recherche directe) -->
+                    <div class="filter-group filter-search-large">
+                        <label for="search-input">Emplacement</label>
+                        <div class="search-wrapper">
+                            <input type="text" id="search-input" list="places-datalist" class="form-control form-control-purple" placeholder="Tous les lieux (ou tapez un nom de lieu...)" autocomplete="off">
+                            <button id="btn-clear-search" class="btn-clear hidden">&times;</button>
+                        </div>
+                        <datalist id="places-datalist"></datalist>
+
+                        <!-- Fast-tap Chips pour mobile -->
+                        <div id="quick-place-chips" class="quick-chips-container">
+                            <!-- Injected dynamically -->
+                        </div>
+                    </div>
+
+                    <!-- Mode de calcul actif (OFFICE, DEPOT, HOME_TRAVEL) -->
                     <div class="filter-group">
-                        <label for="group-by-select">Regrouper par :</label>
-                        <select id="group-by-select" class="form-control">
-                            <option value="name">Nom du lieu</option>
-                            <option value="address">Adresse exacte</option>
-                            <option value="city">Ville</option>
-                        </select>
+                        <label>Mode de calcul actif : <span id="active-mode-badge" class="mode-badge">OFFICE</span></label>
                     </div>
 
                 </div>
             </div>
 
-            <!-- KPI Metric Cards -->
-            <div class="kpi-grid">
-                <div class="kpi-card">
-                    <div class="kpi-icon icon-indigo">
-                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 16 16 14"></polyline></svg>
-                    </div>
-                    <div class="kpi-content">
-                        <span class="kpi-title">Temps Total Cumulé</span>
-                        <span id="kpi-total-time" class="kpi-value">0 h</span>
-                    </div>
-                </div>
-
-                <div class="kpi-card">
-                    <div class="kpi-icon icon-emerald">
-                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
-                    </div>
-                    <div class="kpi-content">
-                        <span class="kpi-title">Lieux Trouvés</span>
-                        <span id="kpi-unique-places" class="kpi-value">0</span>
-                    </div>
-                </div>
-
-                <div class="kpi-card">
-                    <div class="kpi-icon icon-amber">
-                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 1 0 7.75"></path></svg>
-                    </div>
-                    <div class="kpi-content">
-                        <span class="kpi-title">Nombre de Visites</span>
-                        <span id="kpi-total-visits" class="kpi-value">0</span>
-                    </div>
-                </div>
-
-                <div class="kpi-card">
-                    <div class="kpi-icon icon-rose">
-                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg>
-                    </div>
-                    <div class="kpi-content">
-                        <span class="kpi-title">Lieu Principal</span>
-                        <span id="kpi-top-place" class="kpi-value truncate">-</span>
-                    </div>
+            <!-- Export Buttons (CSV & PDF) -->
+            <div class="card export-actions-card">
+                <h3>Détail journalier & Exports</h3>
+                <div class="export-buttons-grid">
+                    <button id="btn-export-csv" class="btn btn-secondary btn-export-large">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                        Exporter en CSV
+                    </button>
+                    <button id="btn-export-pdf" class="btn btn-secondary btn-export-large">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+                        Exporter en PDF
+                    </button>
                 </div>
             </div>
 
@@ -268,12 +252,6 @@
             <div class="card table-card">
                 <div class="table-header">
                     <h3>Synthèse des Temps par Lieu</h3>
-                    <div class="table-actions">
-                        <button id="btn-export-csv" class="btn btn-secondary btn-sm">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
-                            Exporter en CSV (Excel)
-                        </button>
-                    </div>
                 </div>
 
                 <div class="table-responsive">
@@ -299,26 +277,155 @@
 
     </main>
 
-    <!-- Modal Aide -->
+    <!-- Modal Configuration (Règles de Calcul, Pause Déjeuner, Décalages Entrée/Sortie, Modes OFFICE/DEPOT/HOME_TRAVEL) -->
+    <div id="config-modal" class="modal-backdrop hidden">
+        <div class="modal-content card modal-lg">
+            <div class="modal-header">
+                <h2>⚙️ Configuration & Règles de Calcul</h2>
+                <button id="btn-close-config-modal" class="btn-icon">&times;</button>
+            </div>
+            <div class="modal-body">
+
+                <!-- 1. Mode de Sélection du Temps de Travail -->
+                <div class="config-section card">
+                    <h3>🏢 Mode de calcul du temps de travail</h3>
+                    <div class="mode-selector-grid">
+                        <label class="mode-option">
+                            <input type="radio" name="work-mode" value="OFFICE" checked>
+                            <span class="mode-card">
+                                <strong>Mode OFFICE (Multi-lieux)</strong>
+                                <span class="mode-desc">Chaque lieu est calculé indépendamment avec entrées/sorties automatiques.</span>
+                                <button type="button" class="btn-info-mode" data-mode="OFFICE">ℹ️ En savoir plus</button>
+                            </span>
+                        </label>
+                        <label class="mode-option">
+                            <input type="radio" name="work-mode" value="DEPOT">
+                            <span class="mode-card">
+                                <strong>Mode DEPOT (Chantier / Journée unique)</strong>
+                                <span class="mode-desc">Entrée = 1ère arrivée. Sortie = 1ère sortie après l'heure minimale.</span>
+                                <button type="button" class="btn-info-mode" data-mode="DEPOT">ℹ️ En savoir plus</button>
+                            </span>
+                        </label>
+                        <label class="mode-option">
+                            <input type="radio" name="work-mode" value="HOME_TRAVEL">
+                            <span class="mode-card">
+                                <strong>Mode HOME_TRAVEL (Départ domicile)</strong>
+                                <span class="mode-desc">Journée calculée entre le départ du domicile et le retour au domicile.</span>
+                                <button type="button" class="btn-info-mode" data-mode="HOME_TRAVEL">ℹ️ En savoir plus</button>
+                            </span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- 2. Pause Déjeuner -->
+                <div class="config-section card">
+                    <div class="config-section-header">
+                        <h3>🍽️ Pause déjeuner</h3>
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="pause-active-toggle" checked>
+                            <span class="slider round"></span>
+                        </label>
+                    </div>
+
+                    <div id="pause-settings-body" class="pause-settings-grid">
+                        <p class="text-muted" style="font-size:0.85rem; grid-column: 1 / -1;">
+                            Plage horaire théorique :
+                        </p>
+                        <div class="filter-group">
+                            <label for="pause-start-h">Début (h)</label>
+                            <input type="number" id="pause-start-h" class="form-control" value="12" min="0" max="23">
+                        </div>
+                        <div class="filter-group">
+                            <label for="pause-start-m">Début (min)</label>
+                            <input type="number" id="pause-start-m" class="form-control" value="0" min="0" max="59">
+                        </div>
+                        <div class="filter-group">
+                            <label for="pause-end-h">Fin (h)</label>
+                            <input type="number" id="pause-end-h" class="form-control" value="14" min="0" max="23">
+                        </div>
+                        <div class="filter-group">
+                            <label for="pause-end-m">Fin (min)</label>
+                            <input type="number" id="pause-end-m" class="form-control" value="0" min="0" max="59">
+                        </div>
+
+                        <div class="filter-group" style="grid-column: 1 / -1; margin-top:0.5rem;">
+                            <label for="pause-deduct-min">Temps de pause à retirer (min) :</label>
+                            <input type="number" id="pause-deduct-min" class="form-control" value="45" min="0" max="120">
+                            <p class="hint-text">Cette durée est automatiquement déduite. Si vous quittez le lieu pendant la plage horaire, le temps d'absence compte dans la pause (sans cumul en double).</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. Décalages d'Entrée et de Sortie -->
+                <div class="config-section card">
+                    <h3>⏱️ Décalages d'entrée & de sortie</h3>
+                    <div class="offsets-grid">
+                        <div class="filter-group">
+                            <label for="offset-entry-min">Décalage à l'entrée (min) :</label>
+                            <input type="number" id="offset-entry-min" class="form-control" value="0" min="0" max="60">
+                            <p class="hint-text">Délai d'attente après l'arrivée avant de démarrer le comptage.</p>
+                        </div>
+                        <div class="filter-group">
+                            <label for="offset-exit-min">Décalage à la sortie (min) :</label>
+                            <input type="number" id="offset-exit-min" class="form-control" value="0" min="0" max="60">
+                            <p class="hint-text">Temps retiré avant le départ effectif du lieu.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 4. Heures Supplémentaires & Objectif -->
+                <div class="config-section card">
+                    <h3>📊 Heures Supplémentaires</h3>
+                    <div class="filter-group">
+                        <label for="weekly-target-hours">Objectif de travail hebdomadaire (heures) :</label>
+                        <input type="number" id="weekly-target-hours" class="form-control" value="35" min="0" max="60">
+                        <p class="hint-text">Toute heure effectuée au-delà est comptabilisée en Heures sup.</p>
+                    </div>
+                </div>
+
+            </div>
+            <div class="modal-footer">
+                <button id="btn-save-config" class="btn btn-primary btn-block btn-lg">💾 Enregistrer la configuration</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal d'explication des Modes -->
+    <div id="mode-info-modal" class="modal-backdrop hidden">
+        <div class="modal-content card">
+            <div class="modal-header">
+                <h2 id="mode-info-title">Description du Mode</h2>
+                <button id="btn-close-mode-modal" class="btn-icon">&times;</button>
+            </div>
+            <div class="modal-body" id="mode-info-body">
+                <!-- Injected dynamically -->
+            </div>
+            <div class="modal-footer">
+                <button id="btn-mode-modal-ok" class="btn btn-primary">OK</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Aide Google Maps -> Google Drive -->
     <div id="help-modal" class="modal-backdrop hidden">
         <div class="modal-content card">
             <div class="modal-header">
-                <h2>Comment exporter votre historique Google Maps ?</h2>
+                <h2>Démarche détaillée : Google Maps ➔ Google Drive</h2>
                 <button id="btn-close-modal" class="btn-icon">&times;</button>
             </div>
             <div class="modal-body">
                 <ol class="help-steps">
                     <li>
-                        <strong>Sur smartphone :</strong>
-                        <p>Ouvrez l'application <strong>Google Maps</strong> > appuyez sur votre profil > <strong>Vos trajets</strong>.</p>
+                        <strong>Activer la sauvegarde automatique :</strong>
+                        <p>Ouvrez **Google Maps** sur votre téléphone > appuyez sur votre photo de profil > **Vos trajets** > appuyez sur **⚙️ Paramètres** en haut à droite > choisissez **Sauvegarder sur Google Drive**.</p>
                     </li>
                     <li>
-                        <strong>Exporter vos données :</strong>
-                        <p>Appuyez sur <strong>⚙️ Paramètres</strong> > <strong>Exporter les données de la Timeline</strong>.</p>
+                        <strong>Synchronisation quotidienne :</strong>
+                        <p>Google Maps envoie une copie de sauvegarde de votre historique sur votre Google Drive automatiquement chaque jour.</p>
                     </li>
                     <li>
-                        <strong>Charger le fichier :</strong>
-                        <p>Sélectionnez le fichier <code>.json</code> téléchargé dans ChronoLieux pour afficher vos lieux réels !</p>
+                        <strong>Exporter manuellement si besoin :</strong>
+                        <p>Vous pouvez aussi appuyer sur **Exporter les données de la Timeline** pour télécharger le fichier <code>Timeline.json</code> directement sur votre téléphone et le charger ici !</p>
                     </li>
                 </ol>
             </div>
@@ -343,7 +450,9 @@
                             <tr>
                                 <th>Date & Heure d'Arrivée</th>
                                 <th>Date & Heure de Départ</th>
-                                <th>Durée</th>
+                                <th>Durée Brute</th>
+                                <th>Pause / Décalages</th>
+                                <th>Durée Retenue</th>
                             </tr>
                         </thead>
                         <tbody id="details-visits-body">
@@ -355,6 +464,6 @@
         </div>
     </div>
 
-    <script src="app.js?v=6"></script>
+    <script src="app.js?v=8"></script>
 </body>
 </html>

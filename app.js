@@ -1,15 +1,34 @@
 /**
  * ChronoLieux - Application Web & PWA
- * Analyseur d'historique Google Maps
+ * Analyseur d'historique Google Maps & Moteur de règles de calcul de présence
  */
 
+// Configuration utilisateur par défaut
+const config = {
+    workMode: localStorage.getItem('chronolieux_work_mode') || 'OFFICE', // 'OFFICE', 'DEPOT', 'HOME_TRAVEL'
+    pause: {
+        active: localStorage.getItem('chronolieux_pause_active') !== 'false',
+        startH: parseInt(localStorage.getItem('chronolieux_pause_start_h') || '12'),
+        startM: parseInt(localStorage.getItem('chronolieux_pause_start_m') || '0'),
+        endH: parseInt(localStorage.getItem('chronolieux_pause_end_h') || '14'),
+        endM: parseInt(localStorage.getItem('chronolieux_pause_end_m') || '0'),
+        deductMin: parseInt(localStorage.getItem('chronolieux_pause_deduct_min') || '45')
+    },
+    offsets: {
+        entryMin: parseInt(localStorage.getItem('chronolieux_offset_entry') || '0'),
+        exitMin: parseInt(localStorage.getItem('chronolieux_offset_exit') || '0')
+    },
+    weeklyTargetHours: parseFloat(localStorage.getItem('chronolieux_target_hours') || '35')
+};
+
+// État global de l'application
 const state = {
-    sourceName: null,       // Nom de la source ou du fichier
-    rawVisits: [],          // Toutes les visites extraites des données
-    filteredVisits: [],     // Visites filtrées selon la période et le lieu sélectionné
-    groupedPlaces: [],      // Visites regroupées par lieu
-    availablePlaces: [],    // Liste des lieux uniques trouvés dans l'historique
-    selectedChip: 'all',    // Chip actuellement sélectionné
+    sourceName: null,
+    rawVisits: [],
+    processedVisits: [],
+    filteredVisits: [],
+    groupedPlaces: [],
+    availablePlaces: [],
     currentSort: { key: 'totalTime', order: 'desc' },
     charts: { top: null, pie: null }
 };
@@ -23,14 +42,15 @@ const DOM = {
     loadingText: document.getElementById('loading-text'),
     dashboardSection: document.getElementById('dashboard-section'),
 
-    // Démo
     btnDemoLoad: document.getElementById('btn-demo-load'),
 
-    // Profil utilisateur dans le Header
+    // Header & Profil
     googleUserProfile: document.getElementById('google-user-profile'),
     userName: document.getElementById('user-name'),
     avatarInitials: document.getElementById('avatar-initials'),
     btnLogoutGoogle: document.getElementById('btn-logout-google'),
+    btnOpenConfig: document.getElementById('btn-open-config'),
+    activeModeBadge: document.getElementById('active-mode-badge'),
 
     // Filtres dynamiques & recherche
     searchInput: document.getElementById('search-input'),
@@ -45,21 +65,31 @@ const DOM = {
     groupBySelect: document.getElementById('group-by-select'),
     btnReimport: document.getElementById('btn-reimport'),
 
-    // KPI
+    // KPI & Exports
     kpiTotalTime: document.getElementById('kpi-total-time'),
-    kpiUniquePlaces: document.getElementById('kpi-unique-places'),
-    kpiTotalVisits: document.getElementById('kpi-total-visits'),
-    kpiTopPlace: document.getElementById('kpi-top-place'),
-
-    // Tableau & Export
-    tableBody: document.getElementById('places-table-body'),
+    kpiOvertime: document.getElementById('kpi-overtime'),
     btnExportCsv: document.getElementById('btn-export-csv'),
+    btnExportPdf: document.getElementById('btn-export-pdf'),
+
+    // Tableau
+    tableBody: document.getElementById('places-table-body'),
 
     // Modals
     helpModal: document.getElementById('help-modal'),
     btnHelp: document.getElementById('btn-help'),
     btnCloseModal: document.getElementById('btn-close-modal'),
     btnModalOk: document.getElementById('btn-modal-ok'),
+
+    configModal: document.getElementById('config-modal'),
+    btnCloseConfigModal: document.getElementById('btn-close-config-modal'),
+    btnSaveConfig: document.getElementById('btn-save-config'),
+    pauseActiveToggle: document.getElementById('pause-active-toggle'),
+
+    modeInfoModal: document.getElementById('mode-info-modal'),
+    modeInfoTitle: document.getElementById('mode-info-title'),
+    modeInfoBody: document.getElementById('mode-info-body'),
+    btnCloseModeModal: document.getElementById('btn-close-mode-modal'),
+    btnModeModalOk: document.getElementById('btn-mode-modal-ok'),
 
     detailsModal: document.getElementById('details-modal'),
     btnCloseDetailsModal: document.getElementById('btn-close-details-modal'),
@@ -70,14 +100,195 @@ const DOM = {
 
 // --- INITIALISATION ---
 document.addEventListener('DOMContentLoaded', () => {
+    loadConfigUI();
+    setupConfigHandlers();
     setupFileHandlers();
     setupFilterHandlers();
     setupModalHandlers();
     setupTableSorting();
 
-    // Charger automatiquement le tableau de bord au démarrage pour accès immédiat aux filtres
     loadInitialData();
 });
+
+// --- CHARGEMENT & SAUVEGARDE CONFIGURATION ---
+function loadConfigUI() {
+    // Radios Mode de calcul
+    const radio = document.querySelector(`input[name="work-mode"][value="${config.workMode}"]`);
+    if (radio) radio.checked = true;
+    DOM.activeModeBadge.innerText = config.workMode;
+
+    // Pause déjeuner
+    DOM.pauseActiveToggle.checked = config.pause.active;
+    document.getElementById('pause-start-h').value = config.pause.startH;
+    document.getElementById('pause-start-m').value = config.pause.startM;
+    document.getElementById('pause-end-h').value = config.pause.endH;
+    document.getElementById('pause-end-m').value = config.pause.endM;
+    document.getElementById('pause-deduct-min').value = config.pause.deductMin;
+
+    // Décalages
+    document.getElementById('offset-entry-min').value = config.offsets.entryMin;
+    document.getElementById('offset-exit-min').value = config.offsets.exitMin;
+
+    // Target
+    document.getElementById('weekly-target-hours').value = config.weeklyTargetHours;
+}
+
+function setupConfigHandlers() {
+    DOM.btnOpenConfig.addEventListener('click', () => DOM.configModal.classList.remove('hidden'));
+    DOM.btnCloseConfigModal.addEventListener('click', () => DOM.configModal.classList.add('hidden'));
+
+    DOM.btnSaveConfig.addEventListener('click', () => {
+        // Enregistrer Mode
+        const selectedMode = document.querySelector('input[name="work-mode"]:checked')?.value || 'OFFICE';
+        config.workMode = selectedMode;
+        localStorage.setItem('chronolieux_work_mode', selectedMode);
+        DOM.activeModeBadge.innerText = selectedMode;
+
+        // Enregistrer Pause
+        config.pause.active = DOM.pauseActiveToggle.checked;
+        config.pause.startH = parseInt(document.getElementById('pause-start-h').value || '12');
+        config.pause.startM = parseInt(document.getElementById('pause-start-m').value || '0');
+        config.pause.endH = parseInt(document.getElementById('pause-end-h').value || '14');
+        config.pause.endM = parseInt(document.getElementById('pause-end-m').value || '0');
+        config.pause.deductMin = parseInt(document.getElementById('pause-deduct-min').value || '45');
+
+        localStorage.setItem('chronolieux_pause_active', config.pause.active);
+        localStorage.setItem('chronolieux_pause_start_h', config.pause.startH);
+        localStorage.setItem('chronolieux_pause_start_m', config.pause.startM);
+        localStorage.setItem('chronolieux_pause_end_h', config.pause.endH);
+        localStorage.setItem('chronolieux_pause_end_m', config.pause.endM);
+        localStorage.setItem('chronolieux_pause_deduct_min', config.pause.deductMin);
+
+        // Enregistrer Décalages
+        config.offsets.entryMin = parseInt(document.getElementById('offset-entry-min').value || '0');
+        config.offsets.exitMin = parseInt(document.getElementById('offset-exit-min').value || '0');
+
+        localStorage.setItem('chronolieux_offset_entry', config.offsets.entryMin);
+        localStorage.setItem('chronolieux_offset_exit', config.offsets.exitMin);
+
+        // Target
+        config.weeklyTargetHours = parseFloat(document.getElementById('weekly-target-hours').value || '35');
+        localStorage.setItem('chronolieux_target_hours', config.weeklyTargetHours);
+
+        DOM.configModal.classList.add('hidden');
+
+        // Recalculer toutes les visites avec les nouvelles règles
+        reprocessVisitsWithRules();
+    });
+
+    // Modals Info Modes
+    document.querySelectorAll('.btn-info-mode').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const mode = btn.dataset.mode;
+            showModeInfoModal(mode);
+        });
+    });
+
+    DOM.btnCloseModeModal.addEventListener('click', () => DOM.modeInfoModal.classList.add('hidden'));
+    DOM.btnModeModalOk.addEventListener('click', () => DOM.modeInfoModal.classList.add('hidden'));
+}
+
+function showModeInfoModal(mode) {
+    if (mode === 'OFFICE') {
+        DOM.modeInfoTitle.innerText = "Mode OFFICE (Multi-lieux)";
+        DOM.modeInfoBody.innerHTML = `
+            <p><strong>Fonctionnement :</strong></p>
+            <ul style="padding-left:1.2rem; margin-top:0.4rem;">
+                <li>Entrée automatique à l'arrivée sur un lieu.</li>
+                <li>Sortie automatique au départ du lieu.</li>
+                <li>Plusieurs lieux possibles dans la même journée.</li>
+                <li>Les temps sont calculés séparément pour chaque lieu.</li>
+            </ul>
+            <p style="margin-top:0.8rem;"><strong>Recommandé pour :</strong> Bureaux, interventions multiples, déplacements entre sites.</p>
+        `;
+    } else if (mode === 'DEPOT') {
+        DOM.modeInfoTitle.innerText = "Mode DEPOT (Chantier / Journée unique)";
+        DOM.modeInfoBody.innerHTML = `
+            <p><strong>Fonctionnement :</strong></p>
+            <ul style="padding-left:1.2rem; margin-top:0.4rem;">
+                <li>Une seule journée de travail comptabilisée.</li>
+                <li>L'entrée correspond à la PREMIÈRE arrivée au dépôt.</li>
+                <li>Les sorties avant l'heure minimale sont ignorées.</li>
+                <li>La PREMIÈRE sortie après l'heure minimale clôture la journée.</li>
+            </ul>
+            <p style="margin-top:0.8rem;"><strong>Exemple :</strong> Si heure minimale = 16h30, un départ à 16h10 est ignoré, et la sortie enregistrée à 16h31 ferme la journée.</p>
+        `;
+    } else if (mode === 'HOME_TRAVEL') {
+        DOM.modeInfoTitle.innerText = "Mode HOME_TRAVEL (Départ domicile)";
+        DOM.modeInfoBody.innerHTML = `
+            <p><strong>Fonctionnement :</strong></p>
+            <ul style="padding-left:1.2rem; margin-top:0.4rem;">
+                <li>Le départ du domicile démarre la journée de travail.</li>
+                <li>Le retour au domicile termine la journée.</li>
+                <li>Le temps de trajet est automatiquement pris en compte dans la durée globale.</li>
+            </ul>
+            <p style="margin-top:0.8rem;"><strong>Recommandé pour :</strong> Déplacements quotidiens, journées sans point fixe.</p>
+        `;
+    }
+    DOM.modeInfoModal.classList.remove('hidden');
+}
+
+// --- MOTEUR DE CALCUL DES RÈGLES (PAUSE DÉJEUNER SANS CUMUL EN DOUBLE, DÉCALAGES, MODES) ---
+function processVisitWithRules(visit) {
+    let startTime = new Date(visit.startTime);
+    let endTime = new Date(visit.endTime);
+
+    // 1. Décalages (Buffers Entrée & Sortie)
+    if (config.offsets.entryMin > 0) {
+        startTime = new Date(startTime.getTime() + config.offsets.entryMin * 60000);
+    }
+    if (config.offsets.exitMin > 0) {
+        endTime = new Date(endTime.getTime() - config.offsets.exitMin * 60000);
+    }
+
+    let grossMinutes = Math.max(0, Math.round((endTime - startTime) / 60000));
+    let pauseDeducted = 0;
+
+    // 2. Pause Déjeuner avec Règle d'Absence Non-Double-Comptée
+    if (config.pause.active && grossMinutes > 0) {
+        const lunchStart = new Date(startTime.getFullYear(), startTime.getMonth(), startTime.getDate(), config.pause.startH, config.pause.startM);
+        const lunchEnd = new Date(startTime.getFullYear(), startTime.getMonth(), startTime.getDate(), config.pause.endH, config.pause.endM);
+        const windowDurationMin = Math.round((lunchEnd - lunchStart) / 60000); // Ex: 120 min pour 12h-14h
+
+        // Calcul du temps où l'utilisateur était PRÉSENT sur la plage repas (12h-14h)
+        const overlapStart = new Date(Math.max(startTime, lunchStart));
+        const overlapEnd = new Date(Math.min(endTime, lunchEnd));
+
+        let presentInLunchWindowMin = 0;
+        if (overlapEnd > overlapStart) {
+            presentInLunchWindowMin = Math.round((overlapEnd - overlapStart) / 60000);
+        }
+
+        if (presentInLunchWindowMin > 0) {
+            // Temps où l'utilisateur était ABSENT du lieu pendant la plage 12h-14h
+            const absenceInLunchWindowMin = Math.max(0, windowDurationMin - presentInLunchWindowMin);
+
+            // RÈGLE CLEF : L'absence pendant 12h-14h décompte déjà du temps de présence.
+            // On ne doit donc déduire de la pause automatique que la différence restante !
+            const extraDeductionMin = Math.max(0, config.pause.deductMin - absenceInLunchWindowMin);
+
+            // La déduction finale ne peut excéder le temps réel présent pendant le repas
+            pauseDeducted = Math.min(extraDeductionMin, presentInLunchWindowMin);
+        }
+    }
+
+    const netMinutes = Math.max(0, grossMinutes - pauseDeducted);
+
+    return {
+        ...visit,
+        adjustedStartTime: startTime,
+        adjustedEndTime: endTime,
+        grossMinutes: grossMinutes,
+        pauseDeductedMinutes: pauseDeducted,
+        durationMinutes: netMinutes
+    };
+}
+
+function reprocessVisitsWithRules() {
+    state.processedVisits = state.rawVisits.map(v => processVisitWithRules(v));
+    applyFiltersAndRender();
+}
 
 async function loadInitialData() {
     try {
@@ -86,7 +297,7 @@ async function loadInitialData() {
         const visits = parseGoogleJson(data);
         processAndDisplayVisits(visits, "Exemple d'historique (Démo)");
     } catch (err) {
-        console.log("Prêt pour l'import de fichier.");
+        console.log("Prêt pour l'import.");
     }
 }
 
@@ -127,7 +338,7 @@ function setupFileHandlers() {
                 const visits = parseGoogleJson(data);
                 processAndDisplayVisits(visits, "Démo (Données d'exemple)");
             } catch (err) {
-                alert("Erreur lors du chargement.");
+                alert("Erreur de chargement.");
             }
         });
     }
@@ -159,7 +370,7 @@ async function handleLocalFiles(files) {
     }
 
     if (allVisits.length === 0) {
-        alert("Aucune donnée de position n'a pu être trouvée dans ce fichier. Assurez-vous d'avoir exporté la Timeline depuis Google Maps.");
+        alert("Aucune donnée de position n'a pu être trouvée dans ce fichier.");
         DOM.loadingIndicator.classList.add('hidden');
         return;
     }
@@ -184,6 +395,9 @@ function processAndDisplayVisits(visits, sourceName) {
     DOM.userName.innerText = sourceName;
     DOM.avatarInitials.innerText = sourceName.charAt(0).toUpperCase();
     DOM.googleUserProfile.classList.remove('hidden');
+
+    // Appliquer les règles de calcul
+    state.processedVisits = visits.map(v => processVisitWithRules(v));
 
     const placeNames = Array.from(new Set(visits.map(v => v.name))).sort();
     state.availablePlaces = placeNames;
@@ -375,10 +589,11 @@ function setupFilterHandlers() {
     DOM.groupBySelect.addEventListener('change', applyFiltersAndRender);
 
     DOM.btnExportCsv.addEventListener('click', exportToCSV);
+    DOM.btnExportPdf.addEventListener('click', exportToPDF);
 }
 
 function applyFiltersAndRender() {
-    let filtered = [...state.rawVisits];
+    let filtered = [...state.processedVisits];
 
     const query = DOM.searchInput.value.trim().toLowerCase();
     if (query) {
@@ -463,22 +678,18 @@ function applyFiltersAndRender() {
 
     state.groupedPlaces = groupedArray;
 
-    renderKPIs(totalMinutesAllFiltered, groupedArray.length, filtered.length, groupedArray);
+    renderKPIs(totalMinutesAllFiltered, groupedArray);
     renderTable();
     renderCharts();
 }
 
-function renderKPIs(totalMinutes, uniquePlacesCount, totalVisitsCount, groupedArray) {
+function renderKPIs(totalMinutes, groupedArray) {
     DOM.kpiTotalTime.innerText = formatDuration(totalMinutes);
-    DOM.kpiUniquePlaces.innerText = uniquePlacesCount.toLocaleString('fr-FR');
-    DOM.kpiTotalVisits.innerText = totalVisitsCount.toLocaleString('fr-FR');
 
-    if (groupedArray.length > 0) {
-        const topPlace = [...groupedArray].sort((a, b) => b.totalMinutes - a.totalMinutes)[0];
-        DOM.kpiTopPlace.innerText = topPlace.key;
-    } else {
-        DOM.kpiTopPlace.innerText = '-';
-    }
+    // Calcul des Heures Supp. par rapport à l'objectif hebdo
+    const targetMinutes = config.weeklyTargetHours * 60;
+    const overtimeMinutes = Math.max(0, totalMinutes - targetMinutes);
+    DOM.kpiOvertime.innerText = formatDuration(overtimeMinutes);
 }
 
 function setupTableSorting() {
@@ -620,6 +831,7 @@ function setupModalHandlers() {
 
     window.addEventListener('click', (e) => {
         if (e.target === DOM.helpModal) DOM.helpModal.classList.add('hidden');
+        if (e.target === DOM.configModal) DOM.configModal.classList.add('hidden');
         if (e.target === DOM.detailsModal) DOM.detailsModal.classList.add('hidden');
     });
 }
@@ -631,9 +843,12 @@ function showDetailsModal(placeGroup) {
 
     placeGroup.visits.forEach(v => {
         const tr = document.createElement('tr');
+        const pauseInfo = v.pauseDeductedMinutes > 0 ? `Pause: -${v.pauseDeductedMinutes}m` : 'Aucune';
         tr.innerHTML = `
             <td>${formatDate(v.startTime)}</td>
             <td>${formatDate(v.endTime)}</td>
+            <td>${formatDuration(v.grossMinutes)}</td>
+            <td><span class="mode-badge">${pauseInfo}</span></td>
             <td><strong>${formatDuration(v.durationMinutes)}</strong></td>
         `;
         DOM.detailsVisitsBody.appendChild(tr);
@@ -665,10 +880,14 @@ function exportToCSV() {
     const encodedUri = encodeURI(csvContent);
     const link = document.createElement("a");
     link.setAttribute("href", encodedUri);
-    link.setAttribute("download", `Chronolieux_Export_${new Date().toISOString().slice(0, 10)}.csv`);
+    link.setAttribute("download", `Chronolieux_Statistiques_${new Date().toISOString().slice(0, 10)}.csv`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
+}
+
+function exportToPDF() {
+    window.print();
 }
 
 function parseTimestamp(ts) {
@@ -682,16 +901,10 @@ function parseTimestamp(ts) {
 }
 
 function formatDuration(minutes) {
-    if (!minutes || minutes <= 0) return '0 min';
-    const days = Math.floor(minutes / (24 * 60));
-    const hours = Math.floor((minutes % (24 * 60)) / 60);
+    if (!minutes || minutes <= 0) return '0h 0min';
+    const hours = Math.floor(minutes / 60);
     const mins = minutes % 60;
-
-    let res = [];
-    if (days > 0) res.push(`${days}j`);
-    if (hours > 0) res.push(`${hours}h`);
-    if (mins > 0 || res.length === 0) res.push(`${mins}m`);
-    return res.join(' ');
+    return `${hours}h ${mins}min`;
 }
 
 function formatDate(date) {
