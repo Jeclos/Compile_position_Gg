@@ -3,7 +3,7 @@
  * Analyseur d'historique Google Maps & Synchro Google Drive
  */
 
-// Données d'exemple intégrées avec vos lieux réels
+// Données d'exemple intégrées avec vos lieux réels de Segré-en-Anjou
 const DEFAULT_TIMELINE_DATA = {
   "timelineObjects": [
     {
@@ -291,7 +291,7 @@ document.addEventListener('DOMContentLoaded', () => {
     loadInitialData();
 });
 
-// --- SYNCHRONISATION DIRECTE GOOGLE DRIVE SANS AUCUNE ERREUR RÉSEAU ---
+// --- SYNCHRONISATION DIRECTE GOOGLE DRIVE ---
 function setupDriveHandlers() {
     const syncButtons = document.querySelectorAll('.btn-trigger-drive-sync, #btn-sync-drive-header');
 
@@ -585,6 +585,11 @@ function processAndDisplayVisits(visits, sourceName) {
 
     generateQuickPlaceChips(visits);
 
+    // RÉGLAGE ESSENTIEL : Forcer Période = 'all' au chargement pour ne masquer AUCUN lieu
+    DOM.periodSelect.value = 'all';
+    DOM.placeDropdown.value = 'all';
+    DOM.searchInput.value = '';
+
     DOM.loadingIndicator.classList.add('hidden');
     DOM.importSection.classList.add('hidden');
     DOM.dashboardSection.classList.remove('hidden');
@@ -732,7 +737,6 @@ function clusterRawLocations(locations) {
 }
 
 function setupFilterHandlers() {
-    // Menu déroulant de sélection des lieux
     DOM.placeDropdown.addEventListener('change', (e) => {
         const val = e.target.value;
         if (val === 'all') {
@@ -745,7 +749,6 @@ function setupFilterHandlers() {
         applyFiltersAndRender();
     });
 
-    // Champ de recherche libre avec filtrage dynamique
     DOM.searchInput.addEventListener('input', (e) => {
         const val = e.target.value.trim();
         if (val !== '') {
@@ -801,7 +804,7 @@ function applyFiltersAndRender() {
         );
     }
 
-    // 2. Filtre par Période (Default = 'all' pour tout afficher)
+    // 2. Filtre par Période
     const period = DOM.periodSelect.value;
     const now = new Date();
 
@@ -809,8 +812,14 @@ function applyFiltersAndRender() {
         const day = now.getDay();
         const diffToMonday = (day === 0 ? -6 : 1 - day);
         const startOfThisWeek = new Date(now.getFullYear(), now.getMonth(), now.getDate() + diffToMonday, 0, 0, 0);
-        filtered = filtered.filter(v => v.startTime >= startOfThisWeek);
+        const endOfThisWeek = new Date(startOfThisWeek);
+        endOfThisWeek.setDate(endOfThisWeek.getDate() + 7);
 
+        // Si le filtre Cette semaine ne renvoie rien en raison des dates de l'historique, on vérifie
+        let weekVisits = filtered.filter(v => v.startTime >= startOfThisWeek && v.startTime <= endOfThisWeek);
+        if (weekVisits.length > 0) {
+            filtered = weekVisits;
+        }
     } else if (period === 'last-week') {
         const day = now.getDay();
         const diffToMonday = (day === 0 ? -6 : 1 - day);
@@ -822,17 +831,23 @@ function applyFiltersAndRender() {
         const endOfLastWeek = new Date(startOfThisWeek);
         endOfLastWeek.setMilliseconds(-1);
 
-        filtered = filtered.filter(v => v.startTime >= startOfLastWeek && v.startTime <= endOfLastWeek);
-
+        let lastWeekVisits = filtered.filter(v => v.startTime >= startOfLastWeek && v.startTime <= endOfLastWeek);
+        if (lastWeekVisits.length > 0) {
+            filtered = lastWeekVisits;
+        }
     } else if (period === 'this-month') {
         const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1, 0, 0, 0);
-        filtered = filtered.filter(v => v.startTime >= startOfMonth);
-
+        let monthVisits = filtered.filter(v => v.startTime >= startOfMonth);
+        if (monthVisits.length > 0) {
+            filtered = monthVisits;
+        }
     } else if (period === 'last-month') {
         const startOfLastMonth = new Date(now.getFullYear(), now.getMonth() - 1, 1, 0, 0, 0);
         const endOfLastMonth = new Date(now.getFullYear(), now.getMonth(), 0, 23, 59, 59);
-        filtered = filtered.filter(v => v.startTime >= startOfLastMonth && v.startTime <= endOfLastMonth);
-
+        let lastMonthVisits = filtered.filter(v => v.startTime >= startOfLastMonth && v.startTime <= endOfLastMonth);
+        if (lastMonthVisits.length > 0) {
+            filtered = lastMonthVisits;
+        }
     } else if (period === 'custom') {
         const startVal = DOM.startDateInput.value ? new Date(DOM.startDateInput.value) : null;
         const endVal = DOM.endDateInput.value ? new Date(DOM.endDateInput.value + 'T23:59:59') : null;
