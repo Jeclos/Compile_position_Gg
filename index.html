@@ -6,11 +6,14 @@
     <meta http-equiv="cache-control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
-    <title>ChronoLieux - Analyse de vos temps de présence Google Maps</title>
+    <title>ChronoLieux v30 - Analyse de vos temps de présence Google Maps</title>
     <meta name="description" content="Calculez et analysez le temps passé dans vos différents lieux à partir de votre historique de positions Google Maps.">
 
-    <!-- Nettoyage de Cache Automatique -->
+    <!-- Redirection forcée de rafraîchissement PWA v30 -->
     <script>
+        if (!window.location.search.includes('v=30')) {
+            window.location.href = window.location.pathname + '?v=30';
+        }
         if ('serviceWorker' in navigator) {
             navigator.serviceWorker.getRegistrations().then(function(registrations) {
                 for (let registration of registrations) {
@@ -26,21 +29,21 @@
     </script>
 
     <!-- PWA Meta -->
-    <link rel="manifest" href="manifest.json?v=25">
+    <link rel="manifest" href="manifest.json?v=30">
     <meta name="theme-color" content="#4f46e5">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="ChronoLieux">
 
     <!-- Style -->
-    <link rel="stylesheet" href="styles.css?v=25">
+    <link rel="stylesheet" href="styles.css?v=30">
 
     <!-- Chart.js CDN -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 <body>
 
-    <!-- Header -->
+    <!-- Header avec Badge de Version v30 -->
     <header class="app-header">
         <div class="header-container">
             <div class="logo">
@@ -48,7 +51,7 @@
                     <path d="M12 2a8 8 0 0 0-8 8c0 5.25 8 12 8 12s8-6.75 8-12a8 8 0 0 0-8-8z"></path>
                     <circle cx="12" cy="10" r="3"></circle>
                 </svg>
-                <span>ChronoLieux</span>
+                <span>ChronoLieux <small style="font-size:0.65rem; background:#4f46e5; color:white; padding:2px 6px; border-radius:10px;">v30</small></span>
             </div>
             <div class="header-actions">
                 <button id="btn-sync-drive-header" class="btn btn-primary btn-sm">
@@ -69,7 +72,7 @@
         <!-- Banner Confidentialité & Synchro Status -->
         <div id="status-notification" class="privacy-badge">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
-            <span id="status-notification-text">Vos données restent 100% privées. Tout est analysé localement sur votre téléphone.</span>
+            <span id="status-notification-text">Données d'historique (Anjou Etude, Carrefour...) chargées avec succès !</span>
         </div>
 
         <!-- Section Importation & Synchro Google Drive -->
@@ -128,7 +131,7 @@
 
         </section>
 
-        <!-- Dashboard d'Analyse -->
+        <!-- Dashboard d'Analyse (Ouvrant immédiatement sur v30) -->
         <section id="dashboard-section" class="dashboard-section">
 
             <!-- KPI Metric Cards inspirées de votre application Android -->
@@ -188,7 +191,7 @@
                     <div class="filter-group">
                         <label for="place-dropdown">Sélectionner un lieu parmi vos trajets :</label>
                         <select id="place-dropdown" class="form-control form-control-purple">
-                            <option value="all">📍 Tous les lieux (Afficher l'ensemble des trajets)</option>
+                            <option value="all" selected>📍 Tous les lieux (Afficher l'ensemble des trajets)</option>
                             <!-- Injected dynamically -->
                         </select>
                     </div>
@@ -197,7 +200,7 @@
                     <div class="filter-group filter-search-large">
                         <label for="search-input">Recherche par mot-clé (Nom ou Adresse) :</label>
                         <div class="search-wrapper">
-                            <input type="text" id="search-input" class="form-control form-control-purple" placeholder="Tapez un lieu (ex: Anjou Etude, Carrefour...)" autocomplete="off">
+                            <input type="text" id="search-input" class="form-control form-control-purple" placeholder="Tous les lieux (ou tapez un nom de lieu...)" autocomplete="off">
                             <button id="btn-clear-search" class="btn-clear hidden">&times;</button>
                         </div>
 
@@ -462,6 +465,6 @@
         </div>
     </div>
 
-    <script src="app.js?v=25"></script>
+    <script src="app.js?v=30"></script>
 </body>
 </html>
