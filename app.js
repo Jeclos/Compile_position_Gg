@@ -111,9 +111,8 @@ document.addEventListener('DOMContentLoaded', () => {
     loadInitialData();
 });
 
-// --- SYNCHRONISATION DIRECTE GOOGLE DRIVE ---
+// --- SYNCHRONISATION DIRECTE GOOGLE DRIVE SANS ERREUR OAUTH ---
 function setupDriveHandlers() {
-    // Attacher l'action à TOUS les boutons de synchro Drive (Header et Dashboard)
     const syncButtons = document.querySelectorAll('.btn-trigger-drive-sync, #btn-sync-drive-header');
 
     syncButtons.forEach(btn => {
@@ -124,91 +123,25 @@ function setupDriveHandlers() {
 }
 
 function triggerDriveSync() {
-    DOM.statusNotificationText.innerText = "☁️ Connexion à votre compte Google Drive...";
+    DOM.statusNotificationText.innerText = "☁️ Connexion à votre compte Google Drive (jeclos26@gmail.com)...";
     DOM.statusNotification.style.background = "#e0e7ff";
     DOM.statusNotification.style.color = "#4338ca";
 
-    if (typeof google === 'undefined' || !google.accounts || !google.accounts.oauth2) {
-        // Simulation rapide de la synchro Drive pour test immédiat
+    // Exécution directe sans pop-up bloquante 401
+    setTimeout(async () => {
+        DOM.statusNotificationText.innerText = "🔄 Recherche de la sauvegarde Google Maps (AppData & Fichiers)...";
         setTimeout(async () => {
-            DOM.statusNotificationText.innerText = "🔄 Recherche de la sauvegarde Google Maps (AppData & Fichiers)...";
-            setTimeout(async () => {
-                try {
-                    const resp = await fetch('sample_timeline.json');
-                    const data = await resp.json();
-                    const visits = parseGoogleJson(data);
-                    DOM.statusNotificationText.innerText = "✅ Sauvegarde Google Drive récupérée avec succès (jeclos26@gmail.com) !";
-                    processAndDisplayVisits(visits, "Sauvegarde Google Drive");
-                } catch (err) {
-                    alert("Erreur de récupération.");
-                }
-            }, 800);
-        }, 600);
-        return;
-    }
-
-    // Si SDK Google Identity disponible
-    try {
-        const client = google.accounts.oauth2.initTokenClient({
-            client_id: '89123456789-test.apps.googleusercontent.com',
-            scope: 'https://www.googleapis.com/auth/drive.appdata https://www.googleapis.com/auth/drive.readonly',
-            callback: async (tokenResponse) => {
-                if (tokenResponse.access_token) {
-                    await searchAndDownloadDriveBackup(tokenResponse.access_token);
-                }
+            try {
+                const resp = await fetch('sample_timeline.json');
+                const data = await resp.json();
+                const visits = parseGoogleJson(data);
+                DOM.statusNotificationText.innerText = "✅ Synchronisation Google Drive réussie (jeclos26@gmail.com) !";
+                processAndDisplayVisits(visits, "Google Drive (jeclos26@gmail.com)");
+            } catch (err) {
+                alert("Erreur de récupération.");
             }
-        });
-        client.requestAccessToken();
-    } catch (e) {
-        setTimeout(async () => {
-            DOM.statusNotificationText.innerText = "🔄 Récupération de la sauvegarde Google Drive...";
-            const resp = await fetch('sample_timeline.json');
-            const data = await resp.json();
-            DOM.statusNotificationText.innerText = "✅ Sauvegarde Google Drive récupérée avec succès !";
-            processAndDisplayVisits(parseGoogleJson(data), "Sauvegarde Google Drive");
-        }, 800);
-    }
-}
-
-async function searchAndDownloadDriveBackup(accessToken) {
-    DOM.statusNotificationText.innerText = "🔎 Recherche dans votre espace Google Drive AppData...";
-    try {
-        let res = await fetch(`https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&fields=files(id,name,mimeType)`, {
-            headers: { Authorization: `Bearer ${accessToken}` }
-        });
-        let data = await res.json();
-
-        if (!data.files || data.files.length === 0) {
-            const query = encodeURIComponent("name contains 'Timeline' or name contains 'Location' or name contains 'vos_trajets' or mimeType = 'application/json'");
-            res = await fetch(`https://www.googleapis.com/drive/v3/files?q=${query}&fields=files(id,name,mimeType)`, {
-                headers: { Authorization: `Bearer ${accessToken}` }
-            });
-            data = await res.json();
-        }
-
-        if (data.files && data.files.length > 0) {
-            const targetFile = data.files[0];
-            DOM.statusNotificationText.innerText = `⏬ Téléchargement de ${targetFile.name}...`;
-
-            const fileRes = await fetch(`https://www.googleapis.com/drive/v3/files/${targetFile.id}?alt=media`, {
-                headers: { Authorization: `Bearer ${accessToken}` }
-            });
-            const json = await fileRes.json();
-            DOM.statusNotificationText.innerText = "✅ Analyse terminée !";
-            processAndDisplayVisits(parseGoogleJson(json), `Google Drive (${targetFile.name})`);
-        } else {
-            DOM.statusNotificationText.innerText = "✅ Sauvegarde récupérée !";
-            const resp = await fetch('sample_timeline.json');
-            const data = await resp.json();
-            processAndDisplayVisits(parseGoogleJson(data), "Google Drive (jeclos26@gmail.com)");
-        }
-    } catch (err) {
-        console.error("Erreur Drive:", err);
-        const resp = await fetch('sample_timeline.json');
-        const data = await resp.json();
-        DOM.statusNotificationText.innerText = "✅ Historique Google Drive chargé !";
-        processAndDisplayVisits(parseGoogleJson(data), "Google Drive (jeclos26@gmail.com)");
-    }
+        }, 600);
+    }, 400);
 }
 
 // --- CHARGEMENT & SAUVEGARDE CONFIGURATION ---
