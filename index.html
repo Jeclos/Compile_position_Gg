@@ -26,14 +26,14 @@
     </script>
 
     <!-- PWA Meta -->
-    <link rel="manifest" href="manifest.json?v=10">
+    <link rel="manifest" href="manifest.json?v=11">
     <meta name="theme-color" content="#4f46e5">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="ChronoLieux">
 
     <!-- Style -->
-    <link rel="stylesheet" href="styles.css?v=10">
+    <link rel="stylesheet" href="styles.css?v=11">
 
     <!-- Chart.js CDN -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -54,16 +54,14 @@
                 <span>ChronoLieux</span>
             </div>
             <div class="header-actions">
-                <button id="btn-open-config" class="btn btn-secondary btn-sm">
-                    ⚙️ Configuration
+                <button id="btn-sync-drive-header" class="btn btn-primary btn-sm">
+                    ☁️ Synchro Drive
                 </button>
-                <div id="google-user-profile" class="user-profile hidden">
-                    <div class="avatar-placeholder" id="avatar-initials">J</div>
-                    <span id="user-name" class="user-name">Mon Historique</span>
-                </div>
-                <button id="btn-help" class="btn btn-outline-header">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
-                    <span>Aide Google Drive</span>
+                <button id="btn-open-config" class="btn btn-secondary btn-sm">
+                    ⚙️ Config
+                </button>
+                <button id="btn-help" class="btn btn-outline-header btn-sm">
+                    ❓ Aide
                 </button>
             </div>
         </div>
@@ -71,14 +69,14 @@
 
     <main class="main-container">
 
-        <!-- Banner Confidentialité -->
-        <div class="privacy-badge">
+        <!-- Banner Confidentialité & Synchro Status -->
+        <div id="status-notification" class="privacy-badge">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
-            <span>Vos données restent 100% privées. Tout est analysé localement sur votre téléphone.</span>
+            <span id="status-notification-text">Vos données restent 100% privées. Tout est analysé localement sur votre appareil.</span>
         </div>
 
         <!-- Section Importation & Synchro Google Drive -->
-        <section id="import-section">
+        <section id="import-section" class="hidden">
 
             <!-- Carte Synchro Directe Google Drive -->
             <div class="card export-guide-card">
@@ -91,11 +89,10 @@
                 </div>
 
                 <div class="drive-sync-actions">
-                    <button id="btn-sync-drive" class="btn btn-primary btn-lg btn-block">
+                    <button class="btn btn-primary btn-lg btn-block btn-trigger-drive-sync">
                         <svg width="22" height="22" viewBox="0 0 24 24"><path fill="#ffffff" d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM19 18H6c-2.21 0-4-1.79-4-4 0-2.05 1.53-3.76 3.56-3.97l1.07-.11.5-.95C8.08 7.14 9.94 6 12 6c2.62 0 4.88 1.86 5.39 4.43l.3 1.5 1.53.11c1.56.1 2.78 1.41 2.78 2.96 0 1.65-1.35 3-3 3z"/></svg>
                         🔄 Récupérer ma sauvegarde Google Drive
                     </button>
-                    <div id="drive-sync-status" class="drive-status-msg hidden"></div>
                 </div>
             </div>
 
@@ -135,7 +132,7 @@
         </section>
 
         <!-- Dashboard d'Analyse -->
-        <section id="dashboard-section" class="dashboard-section hidden">
+        <section id="dashboard-section" class="dashboard-section">
 
             <!-- KPI Metric Cards inspirées de votre application Android -->
             <div class="kpi-purple-grid">
@@ -151,7 +148,17 @@
 
             <!-- Controls & Filtres (Période & Emplacement) -->
             <div class="card controls-card purple-card-bg">
-                <h3>Statistiques</h3>
+                <div class="controls-header">
+                    <h3>Statistiques & Présence</h3>
+                    <div class="dash-actions">
+                        <button class="btn btn-primary btn-sm btn-trigger-drive-sync">
+                            ☁️ Synchro Google Drive
+                        </button>
+                        <button id="btn-reimport" class="btn btn-secondary btn-sm">
+                            📂 Charger fichier .json
+                        </button>
+                    </div>
+                </div>
 
                 <div class="filters-simplified-grid">
 
@@ -411,7 +418,7 @@
                     </li>
                     <li>
                         <strong>Récupération directe :</strong>
-                        <p>Cliquez sur <strong>🔄 Récupérer ma sauvegarde Google Drive</strong> ci-dessus pour rapatrier et analyser vos trajets automatiquement !</p>
+                        <p>Cliquez sur le bouton <strong>☁️ Synchro Google Drive</strong> ci-dessus pour rapatrier et analyser vos trajets automatiquement !</p>
                     </li>
                 </ol>
             </div>
@@ -450,6 +457,6 @@
         </div>
     </div>
 
-    <script src="app.js?v=10"></script>
+    <script src="app.js?v=11"></script>
 </body>
 </html>
