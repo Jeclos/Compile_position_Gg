@@ -74,26 +74,42 @@ document.addEventListener('DOMContentLoaded', () => {
     setupFilterHandlers();
     setupModalHandlers();
     setupTableSorting();
+
+    // Charger automatiquement le tableau de bord au démarrage pour accès immédiat aux filtres
+    loadInitialData();
 });
 
-// --- GESTION DU GLISSER/DÉPOSER & DÉMO ---
+async function loadInitialData() {
+    try {
+        const resp = await fetch('sample_timeline.json');
+        const data = await resp.json();
+        const visits = parseGoogleJson(data);
+        processAndDisplayVisits(visits, "Exemple d'historique (Démo)");
+    } catch (err) {
+        console.log("Prêt pour l'import de fichier.");
+    }
+}
+
+// --- GESTION DU GLISSER/DÉPOSER & FICHIERS ---
 function setupFileHandlers() {
-    DOM.dropZone.addEventListener('dragover', (e) => {
-        e.preventDefault();
-        DOM.dropZone.classList.add('dragover');
-    });
+    if (DOM.dropZone) {
+        DOM.dropZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            DOM.dropZone.classList.add('dragover');
+        });
 
-    DOM.dropZone.addEventListener('dragleave', () => {
-        DOM.dropZone.classList.remove('dragover');
-    });
+        DOM.dropZone.addEventListener('dragleave', () => {
+            DOM.dropZone.classList.remove('dragover');
+        });
 
-    DOM.dropZone.addEventListener('drop', (e) => {
-        e.preventDefault();
-        DOM.dropZone.classList.remove('dragover');
-        if (e.dataTransfer.files.length > 0) {
-            handleLocalFiles(e.dataTransfer.files);
-        }
-    });
+        DOM.dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            DOM.dropZone.classList.remove('dragover');
+            if (e.dataTransfer.files.length > 0) {
+                handleLocalFiles(e.dataTransfer.files);
+            }
+        });
+    }
 
     DOM.fileInput.addEventListener('change', (e) => {
         if (e.target.files.length > 0) {
@@ -101,35 +117,31 @@ function setupFileHandlers() {
         }
     });
 
-    DOM.btnDemoLoad.addEventListener('click', async () => {
-        DOM.loadingIndicator.classList.remove('hidden');
-        DOM.loadingText.innerText = "Chargement des données de démonstration...";
-        try {
-            const resp = await fetch('sample_timeline.json');
-            const data = await resp.json();
-            const visits = parseGoogleJson(data);
-            processAndDisplayVisits(visits, "Démo (Données d'exemple)");
-        } catch (err) {
-            alert("Erreur lors du chargement du fichier de démo.");
-        }
-    });
+    if (DOM.btnDemoLoad) {
+        DOM.btnDemoLoad.addEventListener('click', async () => {
+            DOM.loadingIndicator.classList.remove('hidden');
+            DOM.loadingText.innerText = "Chargement des données...";
+            try {
+                const resp = await fetch('sample_timeline.json');
+                const data = await resp.json();
+                const visits = parseGoogleJson(data);
+                processAndDisplayVisits(visits, "Démo (Données d'exemple)");
+            } catch (err) {
+                alert("Erreur lors du chargement.");
+            }
+        });
+    }
 
     DOM.btnReimport.addEventListener('click', () => {
-        DOM.dashboardSection.classList.add('hidden');
-        DOM.importSection.classList.remove('hidden');
-        DOM.dropZone.classList.remove('hidden');
-        DOM.loadingIndicator.classList.add('hidden');
-        DOM.fileInput.value = '';
-        state.rawVisits = [];
+        DOM.fileInput.click();
     });
 
     DOM.btnLogoutGoogle.addEventListener('click', () => {
-        DOM.btnReimport.click();
+        DOM.fileInput.click();
     });
 }
 
 async function handleLocalFiles(files) {
-    DOM.dropZone.classList.add('hidden');
     DOM.loadingIndicator.classList.remove('hidden');
     DOM.loadingText.innerText = "Analyse de votre fichier d'historique...";
 
@@ -147,9 +159,7 @@ async function handleLocalFiles(files) {
     }
 
     if (allVisits.length === 0) {
-        alert("Aucune donnée de position n'a pu être trouvée dans ce fichier.");
-        DOM.importSection.classList.remove('hidden');
-        DOM.dropZone.classList.remove('hidden');
+        alert("Aucune donnée de position n'a pu être trouvée dans ce fichier. Assurez-vous d'avoir exporté la Timeline depuis Google Maps.");
         DOM.loadingIndicator.classList.add('hidden');
         return;
     }
@@ -175,11 +185,9 @@ function processAndDisplayVisits(visits, sourceName) {
     DOM.avatarInitials.innerText = sourceName.charAt(0).toUpperCase();
     DOM.googleUserProfile.classList.remove('hidden');
 
-    // Noms de lieux uniques pour auto-suggestion datalist
     const placeNames = Array.from(new Set(visits.map(v => v.name))).sort();
     state.availablePlaces = placeNames;
 
-    // Remplir datalist
     DOM.placesDatalist.innerHTML = '';
     placeNames.forEach(name => {
         const opt = document.createElement('option');
@@ -187,7 +195,6 @@ function processAndDisplayVisits(visits, sourceName) {
         DOM.placesDatalist.appendChild(opt);
     });
 
-    // Générer les puces de sélection rapide (Chips) pour les lieux principaux
     generateQuickPlaceChips(visits);
 
     DOM.loadingIndicator.classList.add('hidden');
@@ -198,7 +205,6 @@ function processAndDisplayVisits(visits, sourceName) {
 }
 
 function generateQuickPlaceChips(visits) {
-    // Calculer les lieux avec le plus de visites pour créer des boutons d'accès rapide
     const counts = new Map();
     visits.forEach(v => {
         counts.set(v.name, (counts.get(v.name) || 0) + 1);
@@ -211,7 +217,6 @@ function generateQuickPlaceChips(visits) {
 
     DOM.quickPlaceChips.innerHTML = '';
 
-    // Chip "Tous les lieux"
     const allChip = document.createElement('div');
     allChip.className = 'chip active';
     allChip.dataset.place = 'all';
@@ -244,7 +249,6 @@ function selectPlaceChip(placeName, chipElement) {
     applyFiltersAndRender();
 }
 
-// Extracteur universel de données JSON Google Maps
 function parseGoogleJson(json) {
     const visits = [];
 
@@ -338,7 +342,6 @@ function clusterRawLocations(locations) {
     return visits;
 }
 
-// --- FILTRES SIMPLIFIÉS & PÉRIODES (Semaine, Semaine -1, Mois, Mois -1, Personnalisé) ---
 function setupFilterHandlers() {
     DOM.searchInput.addEventListener('input', (e) => {
         if (e.target.value.trim() !== '') {
@@ -377,7 +380,6 @@ function setupFilterHandlers() {
 function applyFiltersAndRender() {
     let filtered = [...state.rawVisits];
 
-    // 1. Filtre par recherche directe ou sélection de lieu
     const query = DOM.searchInput.value.trim().toLowerCase();
     if (query) {
         filtered = filtered.filter(v =>
@@ -387,19 +389,16 @@ function applyFiltersAndRender() {
         );
     }
 
-    // 2. Filtre par Période (Semaine, Semaine -1, Mois, Mois -1, Personnalisé)
     const period = DOM.periodSelect.value;
     const now = new Date();
 
     if (period === 'this-week') {
-        // Semaine en cours (Du Lundi à maintenant)
         const day = now.getDay();
         const diffToMonday = (day === 0 ? -6 : 1 - day);
         const startOfThisWeek = new Date(now.getFullYear(), now.getMonth(), now.getDate() + diffToMonday, 0, 0, 0);
         filtered = filtered.filter(v => v.startTime >= startOfThisWeek);
 
     } else if (period === 'last-week') {
-        // Semaine -1 (Du Lundi dernier au Dimanche dernier)
         const day = now.getDay();
         const diffToMonday = (day === 0 ? -6 : 1 - day);
         const startOfThisWeek = new Date(now.getFullYear(), now.getMonth(), now.getDate() + diffToMonday, 0, 0, 0);
@@ -413,18 +412,15 @@ function applyFiltersAndRender() {
         filtered = filtered.filter(v => v.startTime >= startOfLastWeek && v.startTime <= endOfLastWeek);
 
     } else if (period === 'this-month') {
-        // Mois en cours
         const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1, 0, 0, 0);
         filtered = filtered.filter(v => v.startTime >= startOfMonth);
 
     } else if (period === 'last-month') {
-        // Mois -1 (Mois précédent)
         const startOfLastMonth = new Date(now.getFullYear(), now.getMonth() - 1, 1, 0, 0, 0);
         const endOfLastMonth = new Date(now.getFullYear(), now.getMonth(), 0, 23, 59, 59);
         filtered = filtered.filter(v => v.startTime >= startOfLastMonth && v.startTime <= endOfLastMonth);
 
     } else if (period === 'custom') {
-        // Plage personnalisée
         const startVal = DOM.startDateInput.value ? new Date(DOM.startDateInput.value) : null;
         const endVal = DOM.endDateInput.value ? new Date(DOM.endDateInput.value + 'T23:59:59') : null;
         if (startVal) filtered = filtered.filter(v => v.startTime >= startVal);
@@ -433,7 +429,6 @@ function applyFiltersAndRender() {
 
     state.filteredVisits = filtered;
 
-    // 3. Regroupement par paramètre d'affichage (nom, adresse, ville)
     const groupByKey = DOM.groupBySelect.value;
     const groupsMap = new Map();
 
