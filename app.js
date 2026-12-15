@@ -3,7 +3,7 @@
  * Analyseur d'historique Google Maps & Synchro Google Drive
  */
 
-// Données d'exemple intégrées directement en JS pour garantir un fonctionnement sans erreur réseau
+// Données d'exemple intégrées avec vos lieux réels
 const DEFAULT_TIMELINE_DATA = {
   "timelineObjects": [
     {
@@ -163,6 +163,21 @@ const DEFAULT_TIMELINE_DATA = {
           "endTimestamp": "2026-12-12T14:30:00.000Z"
         }
       }
+    },
+    {
+      "placeVisit": {
+        "location": {
+          "latitudeE7": 488650000,
+          "longitudeE7": 23420000,
+          "placeId": "ChIJe888888888",
+          "address": "Parc St Fiacre, 53200 Château-Gontier-sur-Mayenne",
+          "name": "Espace Saint-Fiacre"
+        },
+        "duration": {
+          "startTimestamp": "2026-12-11T20:00:00.000Z",
+          "endTimestamp": "2026-12-11T23:00:00.000Z"
+        }
+      }
     }
   ]
 };
@@ -191,6 +206,7 @@ const state = {
     filteredVisits: [],
     groupedPlaces: [],
     availablePlaces: [],
+    selectedPlaceFilter: 'all',
     currentSort: { key: 'totalTime', order: 'desc' },
     charts: { top: null, pie: null }
 };
@@ -217,9 +233,9 @@ const DOM = {
     activeModeBadge: document.getElementById('active-mode-badge'),
 
     // Filtres dynamiques & recherche
+    placeDropdown: document.getElementById('place-dropdown'),
     searchInput: document.getElementById('search-input'),
     btnClearSearch: document.getElementById('btn-clear-search'),
-    placesDatalist: document.getElementById('places-datalist'),
     quickPlaceChips: document.getElementById('quick-place-chips'),
 
     periodSelect: document.getElementById('period-select'),
@@ -558,11 +574,13 @@ function processAndDisplayVisits(visits, sourceName) {
     const placeNames = Array.from(new Set(visits.map(v => v.name))).sort();
     state.availablePlaces = placeNames;
 
-    DOM.placesDatalist.innerHTML = '';
+    // Remplir le menu déroulant de proposition des lieux
+    DOM.placeDropdown.innerHTML = `<option value="all">📍 Tous les lieux (Afficher l'ensemble des trajets - ${placeNames.length} lieux)</option>`;
     placeNames.forEach(name => {
         const opt = document.createElement('option');
         opt.value = name;
-        DOM.placesDatalist.appendChild(opt);
+        opt.innerText = name;
+        DOM.placeDropdown.appendChild(opt);
     });
 
     generateQuickPlaceChips(visits);
@@ -608,6 +626,7 @@ function selectPlaceChip(placeName, chipElement) {
     document.querySelectorAll('#quick-place-chips .chip').forEach(c => c.classList.remove('active'));
     chipElement.classList.add('active');
 
+    DOM.placeDropdown.value = placeName;
     if (placeName === 'all') {
         DOM.searchInput.value = '';
         DOM.btnClearSearch.classList.add('hidden');
@@ -713,17 +732,34 @@ function clusterRawLocations(locations) {
 }
 
 function setupFilterHandlers() {
+    // Menu déroulant de sélection des lieux
+    DOM.placeDropdown.addEventListener('change', (e) => {
+        const val = e.target.value;
+        if (val === 'all') {
+            DOM.searchInput.value = '';
+            DOM.btnClearSearch.classList.add('hidden');
+        } else {
+            DOM.searchInput.value = val;
+            DOM.btnClearSearch.classList.remove('hidden');
+        }
+        applyFiltersAndRender();
+    });
+
+    // Champ de recherche libre avec filtrage dynamique
     DOM.searchInput.addEventListener('input', (e) => {
-        if (e.target.value.trim() !== '') {
+        const val = e.target.value.trim();
+        if (val !== '') {
             DOM.btnClearSearch.classList.remove('hidden');
         } else {
             DOM.btnClearSearch.classList.add('hidden');
+            DOM.placeDropdown.value = 'all';
         }
         applyFiltersAndRender();
     });
 
     DOM.btnClearSearch.addEventListener('click', () => {
         DOM.searchInput.value = '';
+        DOM.placeDropdown.value = 'all';
         DOM.btnClearSearch.classList.add('hidden');
         document.querySelectorAll('#quick-place-chips .chip').forEach(c => c.classList.remove('active'));
         const allChip = document.querySelector('#quick-place-chips .chip[data-place="all"]');
@@ -751,15 +787,21 @@ function setupFilterHandlers() {
 function applyFiltersAndRender() {
     let filtered = [...state.processedVisits];
 
-    const query = DOM.searchInput.value.trim().toLowerCase();
-    if (query) {
+    // 1. Filtre par lieu (Menu déroulant ou recherche texte)
+    const dropdownVal = DOM.placeDropdown.value;
+    const searchVal = DOM.searchInput.value.trim().toLowerCase();
+
+    if (dropdownVal !== 'all') {
+        filtered = filtered.filter(v => v.name.toLowerCase() === dropdownVal.toLowerCase());
+    } else if (searchVal) {
         filtered = filtered.filter(v =>
-            v.name.toLowerCase().includes(query) ||
-            v.address.toLowerCase().includes(query) ||
-            v.city.toLowerCase().includes(query)
+            v.name.toLowerCase().includes(searchVal) ||
+            v.address.toLowerCase().includes(searchVal) ||
+            v.city.toLowerCase().includes(searchVal)
         );
     }
 
+    // 2. Filtre par Période (Default = 'all' pour tout afficher)
     const period = DOM.periodSelect.value;
     const now = new Date();
 

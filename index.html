@@ -26,14 +26,14 @@
     </script>
 
     <!-- PWA Meta -->
-    <link rel="manifest" href="manifest.json?v=20">
+    <link rel="manifest" href="manifest.json?v=25">
     <meta name="theme-color" content="#4f46e5">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="ChronoLieux">
 
     <!-- Style -->
-    <link rel="stylesheet" href="styles.css?v=20">
+    <link rel="stylesheet" href="styles.css?v=25">
 
     <!-- Chart.js CDN -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -143,7 +143,7 @@
                 </div>
             </div>
 
-            <!-- Controls & Filtres (Période & Emplacement) -->
+            <!-- Controls & Filtres (Période & Emplacement avec Liste déroulante + Recherche) -->
             <div class="card controls-card purple-card-bg">
                 <div class="controls-header">
                     <h3>Statistiques & Présence</h3>
@@ -159,15 +159,15 @@
 
                 <div class="filters-simplified-grid">
 
-                    <!-- Sélection de la Période -->
+                    <!-- Sélection de la Période (Toute la période par défaut pour tout afficher) -->
                     <div class="filter-group">
                         <label for="period-select">Période</label>
                         <select id="period-select" class="form-control form-control-purple">
+                            <option value="all" selected>Toute la période disponible</option>
                             <option value="this-week">Cette semaine</option>
                             <option value="last-week">Semaine précédente</option>
                             <option value="this-month">Ce mois</option>
                             <option value="last-month">Mois précédent</option>
-                            <option value="all">Toute la période disponible</option>
                             <option value="custom">Personnalisé</option>
                         </select>
                     </div>
@@ -184,14 +184,22 @@
                         </div>
                     </div>
 
-                    <!-- Recherche / Emplacement -->
+                    <!-- Liste déroulante de proposition des lieux trouvés -->
+                    <div class="filter-group">
+                        <label for="place-dropdown">Sélectionner un lieu parmi vos trajets :</label>
+                        <select id="place-dropdown" class="form-control form-control-purple">
+                            <option value="all">📍 Tous les lieux (Afficher l'ensemble des trajets)</option>
+                            <!-- Injected dynamically -->
+                        </select>
+                    </div>
+
+                    <!-- Recherche libre / Filtre rapide -->
                     <div class="filter-group filter-search-large">
-                        <label for="search-input">Emplacement</label>
+                        <label for="search-input">Recherche par mot-clé (Nom ou Adresse) :</label>
                         <div class="search-wrapper">
-                            <input type="text" id="search-input" list="places-datalist" class="form-control form-control-purple" placeholder="Tous les lieux (ou tapez un nom de lieu...)" autocomplete="off">
+                            <input type="text" id="search-input" class="form-control form-control-purple" placeholder="Tapez un lieu (ex: Anjou Etude, Carrefour...)" autocomplete="off">
                             <button id="btn-clear-search" class="btn-clear hidden">&times;</button>
                         </div>
-                        <datalist id="places-datalist"></datalist>
 
                         <!-- Fast-tap Chips pour mobile -->
                         <div id="quick-place-chips" class="quick-chips-container">
@@ -454,6 +462,6 @@
         </div>
     </div>
 
-    <script src="app.js?v=20"></script>
+    <script src="app.js?v=25"></script>
 </body>
 </html>
