@@ -204,6 +204,21 @@ body {
     margin-bottom: 1.5rem;
 }
 
+/* Drive Sync Actions */
+.drive-sync-actions {
+    margin-top: 1rem;
+}
+
+.drive-status-msg {
+    margin-top: 0.75rem;
+    padding: 0.75rem 1rem;
+    background: var(--primary-light);
+    color: var(--primary);
+    border-radius: var(--radius-sm);
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
 /* Purple Card Style matching Android App Screenshots */
 .purple-card-bg {
     background: var(--purple-bg);

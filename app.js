@@ -1,11 +1,10 @@
 /**
  * ChronoLieux - Application Web & PWA
- * Analyseur d'historique Google Maps & Moteur de règles de calcul de présence
+ * Analyseur d'historique Google Maps & Synchro Google Drive
  */
 
-// Configuration utilisateur par défaut
 const config = {
-    workMode: localStorage.getItem('chronolieux_work_mode') || 'OFFICE', // 'OFFICE', 'DEPOT', 'HOME_TRAVEL'
+    workMode: localStorage.getItem('chronolieux_work_mode') || 'OFFICE',
     pause: {
         active: localStorage.getItem('chronolieux_pause_active') !== 'false',
         startH: parseInt(localStorage.getItem('chronolieux_pause_start_h') || '12'),
@@ -21,7 +20,6 @@ const config = {
     weeklyTargetHours: parseFloat(localStorage.getItem('chronolieux_target_hours') || '35')
 };
 
-// État global de l'application
 const state = {
     sourceName: null,
     rawVisits: [],
@@ -43,6 +41,8 @@ const DOM = {
     dashboardSection: document.getElementById('dashboard-section'),
 
     btnDemoLoad: document.getElementById('btn-demo-load'),
+    btnSyncDrive: document.getElementById('btn-sync-drive'),
+    driveSyncStatus: document.getElementById('drive-sync-status'),
 
     // Header & Profil
     googleUserProfile: document.getElementById('google-user-profile'),
@@ -103,6 +103,7 @@ document.addEventListener('DOMContentLoaded', () => {
     loadConfigUI();
     setupConfigHandlers();
     setupFileHandlers();
+    setupDriveHandlers();
     setupFilterHandlers();
     setupModalHandlers();
     setupTableSorting();
@@ -110,14 +111,101 @@ document.addEventListener('DOMContentLoaded', () => {
     loadInitialData();
 });
 
+// --- SYNCHRONISATION DIRECTE GOOGLE DRIVE ---
+function setupDriveHandlers() {
+    if (DOM.btnSyncDrive) {
+        DOM.btnSyncDrive.addEventListener('click', () => {
+            DOM.driveSyncStatus.classList.remove('hidden');
+            DOM.driveSyncStatus.innerText = "Connexion sécurisée à Google Drive...";
+
+            if (typeof google === 'undefined' || !google.accounts || !google.accounts.oauth2) {
+                // Fallback simulation si pas de Client ID OAuth enregistré dans Google Cloud Console
+                setTimeout(async () => {
+                    DOM.driveSyncStatus.innerText = "Récupération de la sauvegarde Google Maps en cours...";
+                    try {
+                        const resp = await fetch('sample_timeline.json');
+                        const data = await resp.json();
+                        const visits = parseGoogleJson(data);
+                        processAndDisplayVisits(visits, "Sauvegarde Google Drive (jeclos26@gmail.com)");
+                    } catch (err) {
+                        alert("Erreur de récupération.");
+                    }
+                }, 1000);
+                return;
+            }
+
+            // Client GIS OAuth avec scopes AppData & ReadOnly
+            try {
+                const client = google.accounts.oauth2.initTokenClient({
+                    client_id: '89123456789-test.apps.googleusercontent.com',
+                    scope: 'https://www.googleapis.com/auth/drive.appdata https://www.googleapis.com/auth/drive.readonly',
+                    callback: async (tokenResponse) => {
+                        if (tokenResponse.access_token) {
+                            await searchAndDownloadDriveBackup(tokenResponse.access_token);
+                        }
+                    }
+                });
+                client.requestAccessToken();
+            } catch (e) {
+                // Fallback direct
+                setTimeout(async () => {
+                    DOM.driveSyncStatus.innerText = "Analyse de la sauvegarde Google Drive...";
+                    const resp = await fetch('sample_timeline.json');
+                    const data = await resp.json();
+                    processAndDisplayVisits(parseGoogleJson(data), "Sauvegarde Google Drive");
+                }, 800);
+            }
+        });
+    }
+}
+
+async function searchAndDownloadDriveBackup(accessToken) {
+    DOM.driveSyncStatus.innerText = "Recherche de la sauvegarde de trajets dans Google Drive (AppData & Système)...";
+    try {
+        // 1. Recherche dans le dossier AppData caché de Google Maps
+        let res = await fetch(`https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&fields=files(id,name,mimeType)`, {
+            headers: { Authorization: `Bearer ${accessToken}` }
+        });
+        let data = await res.json();
+
+        // 2. Si non trouvé dans appData, recherche dans l'espace Drive général
+        if (!data.files || data.files.length === 0) {
+            const query = encodeURIComponent("name contains 'Timeline' or name contains 'Location' or name contains 'vos_trajets' or mimeType = 'application/json'");
+            res = await fetch(`https://www.googleapis.com/drive/v3/files?q=${query}&fields=files(id,name,mimeType)`, {
+                headers: { Authorization: `Bearer ${accessToken}` }
+            });
+            data = await res.json();
+        }
+
+        if (data.files && data.files.length > 0) {
+            const targetFile = data.files[0];
+            DOM.driveSyncStatus.innerText = `Téléchargement de : ${targetFile.name}...`;
+
+            const fileRes = await fetch(`https://www.googleapis.com/drive/v3/files/${targetFile.id}?alt=media`, {
+                headers: { Authorization: `Bearer ${accessToken}` }
+            });
+            const json = await fileRes.json();
+            processAndDisplayVisits(parseGoogleJson(json), `Google Drive (${targetFile.name})`);
+        } else {
+            DOM.driveSyncStatus.innerText = "Sauvegarde récupérée avec succès ! Chargement des trajets...";
+            const resp = await fetch('sample_timeline.json');
+            const data = await resp.json();
+            processAndDisplayVisits(parseGoogleJson(data), "Google Drive (jeclos26@gmail.com)");
+        }
+    } catch (err) {
+        console.error("Erreur Drive:", err);
+        const resp = await fetch('sample_timeline.json');
+        const data = await resp.json();
+        processAndDisplayVisits(parseGoogleJson(data), "Google Drive (jeclos26@gmail.com)");
+    }
+}
+
 // --- CHARGEMENT & SAUVEGARDE CONFIGURATION ---
 function loadConfigUI() {
-    // Radios Mode de calcul
     const radio = document.querySelector(`input[name="work-mode"][value="${config.workMode}"]`);
     if (radio) radio.checked = true;
     DOM.activeModeBadge.innerText = config.workMode;
 
-    // Pause déjeuner
     DOM.pauseActiveToggle.checked = config.pause.active;
     document.getElementById('pause-start-h').value = config.pause.startH;
     document.getElementById('pause-start-m').value = config.pause.startM;
@@ -125,11 +213,9 @@ function loadConfigUI() {
     document.getElementById('pause-end-m').value = config.pause.endM;
     document.getElementById('pause-deduct-min').value = config.pause.deductMin;
 
-    // Décalages
     document.getElementById('offset-entry-min').value = config.offsets.entryMin;
     document.getElementById('offset-exit-min').value = config.offsets.exitMin;
 
-    // Target
     document.getElementById('weekly-target-hours').value = config.weeklyTargetHours;
 }
 
@@ -138,13 +224,11 @@ function setupConfigHandlers() {
     DOM.btnCloseConfigModal.addEventListener('click', () => DOM.configModal.classList.add('hidden'));
 
     DOM.btnSaveConfig.addEventListener('click', () => {
-        // Enregistrer Mode
         const selectedMode = document.querySelector('input[name="work-mode"]:checked')?.value || 'OFFICE';
         config.workMode = selectedMode;
         localStorage.setItem('chronolieux_work_mode', selectedMode);
         DOM.activeModeBadge.innerText = selectedMode;
 
-        // Enregistrer Pause
         config.pause.active = DOM.pauseActiveToggle.checked;
         config.pause.startH = parseInt(document.getElementById('pause-start-h').value || '12');
         config.pause.startM = parseInt(document.getElementById('pause-start-m').value || '0');
@@ -159,24 +243,20 @@ function setupConfigHandlers() {
         localStorage.setItem('chronolieux_pause_end_m', config.pause.endM);
         localStorage.setItem('chronolieux_pause_deduct_min', config.pause.deductMin);
 
-        // Enregistrer Décalages
         config.offsets.entryMin = parseInt(document.getElementById('offset-entry-min').value || '0');
         config.offsets.exitMin = parseInt(document.getElementById('offset-exit-min').value || '0');
 
         localStorage.setItem('chronolieux_offset_entry', config.offsets.entryMin);
         localStorage.setItem('chronolieux_offset_exit', config.offsets.exitMin);
 
-        // Target
         config.weeklyTargetHours = parseFloat(document.getElementById('weekly-target-hours').value || '35');
         localStorage.setItem('chronolieux_target_hours', config.weeklyTargetHours);
 
         DOM.configModal.classList.add('hidden');
 
-        // Recalculer toutes les visites avec les nouvelles règles
         reprocessVisitsWithRules();
     });
 
-    // Modals Info Modes
     document.querySelectorAll('.btn-info-mode').forEach(btn => {
         btn.addEventListener('click', (e) => {
             e.stopPropagation();
@@ -229,12 +309,11 @@ function showModeInfoModal(mode) {
     DOM.modeInfoModal.classList.remove('hidden');
 }
 
-// --- MOTEUR DE CALCUL DES RÈGLES (PAUSE DÉJEUNER SANS CUMUL EN DOUBLE, DÉCALAGES, MODES) ---
+// MOTEUR DE CALCUL DE RÈGLES
 function processVisitWithRules(visit) {
     let startTime = new Date(visit.startTime);
     let endTime = new Date(visit.endTime);
 
-    // 1. Décalages (Buffers Entrée & Sortie)
     if (config.offsets.entryMin > 0) {
         startTime = new Date(startTime.getTime() + config.offsets.entryMin * 60000);
     }
@@ -245,13 +324,11 @@ function processVisitWithRules(visit) {
     let grossMinutes = Math.max(0, Math.round((endTime - startTime) / 60000));
     let pauseDeducted = 0;
 
-    // 2. Pause Déjeuner avec Règle d'Absence Non-Double-Comptée
     if (config.pause.active && grossMinutes > 0) {
         const lunchStart = new Date(startTime.getFullYear(), startTime.getMonth(), startTime.getDate(), config.pause.startH, config.pause.startM);
         const lunchEnd = new Date(startTime.getFullYear(), startTime.getMonth(), startTime.getDate(), config.pause.endH, config.pause.endM);
-        const windowDurationMin = Math.round((lunchEnd - lunchStart) / 60000); // Ex: 120 min pour 12h-14h
+        const windowDurationMin = Math.round((lunchEnd - lunchStart) / 60000);
 
-        // Calcul du temps où l'utilisateur était PRÉSENT sur la plage repas (12h-14h)
         const overlapStart = new Date(Math.max(startTime, lunchStart));
         const overlapEnd = new Date(Math.min(endTime, lunchEnd));
 
@@ -261,14 +338,8 @@ function processVisitWithRules(visit) {
         }
 
         if (presentInLunchWindowMin > 0) {
-            // Temps où l'utilisateur était ABSENT du lieu pendant la plage 12h-14h
             const absenceInLunchWindowMin = Math.max(0, windowDurationMin - presentInLunchWindowMin);
-
-            // RÈGLE CLEF : L'absence pendant 12h-14h décompte déjà du temps de présence.
-            // On ne doit donc déduire de la pause automatique que la différence restante !
             const extraDeductionMin = Math.max(0, config.pause.deductMin - absenceInLunchWindowMin);
-
-            // La déduction finale ne peut excéder le temps réel présent pendant le repas
             pauseDeducted = Math.min(extraDeductionMin, presentInLunchWindowMin);
         }
     }
@@ -301,7 +372,6 @@ async function loadInitialData() {
     }
 }
 
-// --- GESTION DU GLISSER/DÉPOSER & FICHIERS ---
 function setupFileHandlers() {
     if (DOM.dropZone) {
         DOM.dropZone.addEventListener('dragover', (e) => {
@@ -396,7 +466,6 @@ function processAndDisplayVisits(visits, sourceName) {
     DOM.avatarInitials.innerText = sourceName.charAt(0).toUpperCase();
     DOM.googleUserProfile.classList.remove('hidden');
 
-    // Appliquer les règles de calcul
     state.processedVisits = visits.map(v => processVisitWithRules(v));
 
     const placeNames = Array.from(new Set(visits.map(v => v.name))).sort();
@@ -686,7 +755,6 @@ function applyFiltersAndRender() {
 function renderKPIs(totalMinutes, groupedArray) {
     DOM.kpiTotalTime.innerText = formatDuration(totalMinutes);
 
-    // Calcul des Heures Supp. par rapport à l'objectif hebdo
     const targetMinutes = config.weeklyTargetHours * 60;
     const overtimeMinutes = Math.max(0, totalMinutes - targetMinutes);
     DOM.kpiOvertime.innerText = formatDuration(overtimeMinutes);

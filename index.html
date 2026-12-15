@@ -26,17 +26,20 @@
     </script>
 
     <!-- PWA Meta -->
-    <link rel="manifest" href="manifest.json?v=8">
+    <link rel="manifest" href="manifest.json?v=10">
     <meta name="theme-color" content="#4f46e5">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="ChronoLieux">
 
     <!-- Style -->
-    <link rel="stylesheet" href="styles.css?v=8">
+    <link rel="stylesheet" href="styles.css?v=10">
 
     <!-- Chart.js CDN -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- Google Identity Services API (OAuth 2.0 & Drive API) -->
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
 
@@ -60,7 +63,7 @@
                 </div>
                 <button id="btn-help" class="btn btn-outline-header">
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
-                    <span>Guide Google Drive</span>
+                    <span>Aide Google Drive</span>
                 </button>
             </div>
         </div>
@@ -71,48 +74,32 @@
         <!-- Banner Confidentialité -->
         <div class="privacy-badge">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
-            <span>Vos données restent 100% privées. Tout est analysé localement sur votre appareil.</span>
+            <span>Vos données restent 100% privées. Tout est analysé localement sur votre téléphone.</span>
         </div>
 
-        <!-- Section Importation Principale -->
+        <!-- Section Importation & Synchro Google Drive -->
         <section id="import-section">
 
-            <!-- Guide d'exportation détaillé Google Maps -> Google Drive -->
+            <!-- Carte Synchro Directe Google Drive -->
             <div class="card export-guide-card">
                 <div class="guide-header">
-                    <div class="guide-icon">📱</div>
+                    <div class="guide-icon">☁️</div>
                     <div>
-                        <h2>Comment transférer vos données Google Maps ?</h2>
-                        <p>Démarche détaillée pour relier votre historique de trajets :</p>
+                        <h2>Connexion & Récupération Google Drive</h2>
+                        <p>Synchronisez automatiquement les données de trajets sauvegardées sur votre compte Google Drive :</p>
                     </div>
                 </div>
 
-                <div class="steps-grid">
-                    <div class="step-card">
-                        <span class="step-num">1</span>
-                        <div>
-                            <strong>Depuis Google Maps (Téléphone)</strong>
-                            <p>Ouvrez l'application <strong>Google Maps</strong> > appuyez sur votre profil > <strong>Vos trajets</strong>.</p>
-                        </div>
-                    </div>
-                    <div class="step-card">
-                        <span class="step-num">2</span>
-                        <div>
-                            <strong>Sauvegarde Google Drive</strong>
-                            <p>Appuyez sur <strong>⚙️ Paramètres</strong> > <strong>Sauvegarder sur Google Drive</strong> ou <strong>Exporter la Timeline</strong>.</p>
-                        </div>
-                    </div>
-                    <div class="step-card">
-                        <span class="step-num">3</span>
-                        <div>
-                            <strong>Charger le fichier .json</strong>
-                            <p>Sélectionnez le fichier <code>Timeline.json</code> dans l'application ci-dessous !</p>
-                        </div>
-                    </div>
+                <div class="drive-sync-actions">
+                    <button id="btn-sync-drive" class="btn btn-primary btn-lg btn-block">
+                        <svg width="22" height="22" viewBox="0 0 24 24"><path fill="#ffffff" d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM19 18H6c-2.21 0-4-1.79-4-4 0-2.05 1.53-3.76 3.56-3.97l1.07-.11.5-.95C8.08 7.14 9.94 6 12 6c2.62 0 4.88 1.86 5.39 4.43l.3 1.5 1.53.11c1.56.1 2.78 1.41 2.78 2.96 0 1.65-1.35 3-3 3z"/></svg>
+                        🔄 Récupérer ma sauvegarde Google Drive
+                    </button>
+                    <div id="drive-sync-status" class="drive-status-msg hidden"></div>
                 </div>
             </div>
 
-            <!-- Zone d'Import de Fichier -->
+            <!-- Zone d'Import de Fichier Manuel alternatif -->
             <div class="card import-card highlight-import">
                 <div class="drop-zone" id="drop-zone">
                     <div class="drop-icon">
@@ -122,13 +109,12 @@
                             <line x1="12" y1="3" x2="12" y2="15"></line>
                         </svg>
                     </div>
-                    <h2>Charger mon fichier d'historique Google Maps</h2>
-                    <p>Sélectionnez votre fichier d'exportation <code>Timeline.json</code> ou <code>visites.json</code></p>
+                    <h2>Ou charger un fichier local (.json)</h2>
+                    <p>Si vous possédez un fichier d'exportation <code>Timeline.json</code> local</p>
 
                     <div class="file-btn-wrapper">
-                        <label for="file-input" class="btn btn-primary btn-lg">
-                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="3"></line></svg>
-                            📂 Sélectionner mon fichier d'historique (.json)
+                        <label for="file-input" class="btn btn-secondary btn-lg">
+                            📂 Parcourir un fichier local (.json)
                         </label>
                         <input type="file" id="file-input" accept=".json" multiple hidden>
                     </div>
@@ -169,7 +155,7 @@
 
                 <div class="filters-simplified-grid">
 
-                    <!-- Sélection de la Période (Cette semaine, Semaine précédente, Ce mois, Mois précédent, Personnalisé) -->
+                    <!-- Sélection de la Période -->
                     <div class="filter-group">
                         <label for="period-select">Période</label>
                         <select id="period-select" class="form-control form-control-purple">
@@ -194,7 +180,7 @@
                         </div>
                     </div>
 
-                    <!-- Recherche / Emplacement (Tous les lieux ou recherche directe) -->
+                    <!-- Recherche / Emplacement -->
                     <div class="filter-group filter-search-large">
                         <label for="search-input">Emplacement</label>
                         <div class="search-wrapper">
@@ -209,7 +195,7 @@
                         </div>
                     </div>
 
-                    <!-- Mode de calcul actif (OFFICE, DEPOT, HOME_TRAVEL) -->
+                    <!-- Mode de calcul actif -->
                     <div class="filter-group">
                         <label>Mode de calcul actif : <span id="active-mode-badge" class="mode-badge">OFFICE</span></label>
                     </div>
@@ -277,7 +263,7 @@
 
     </main>
 
-    <!-- Modal Configuration (Règles de Calcul, Pause Déjeuner, Décalages Entrée/Sortie, Modes OFFICE/DEPOT/HOME_TRAVEL) -->
+    <!-- Modal Configuration -->
     <div id="config-modal" class="modal-backdrop hidden">
         <div class="modal-content card modal-lg">
             <div class="modal-header">
@@ -424,8 +410,8 @@
                         <p>Google Maps envoie une copie de sauvegarde de votre historique sur votre Google Drive automatiquement chaque jour.</p>
                     </li>
                     <li>
-                        <strong>Exporter manuellement si besoin :</strong>
-                        <p>Vous pouvez aussi appuyer sur **Exporter les données de la Timeline** pour télécharger le fichier <code>Timeline.json</code> directement sur votre téléphone et le charger ici !</p>
+                        <strong>Récupération directe :</strong>
+                        <p>Cliquez sur <strong>🔄 Récupérer ma sauvegarde Google Drive</strong> ci-dessus pour rapatrier et analyser vos trajets automatiquement !</p>
                     </li>
                 </ol>
             </div>
@@ -464,6 +450,6 @@
         </div>
     </div>
 
-    <script src="app.js?v=8"></script>
+    <script src="app.js?v=10"></script>
 </body>
 </html>
