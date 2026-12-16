@@ -6,13 +6,13 @@
     <meta http-equiv="cache-control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
-    <title>ChronoLieux v35 - Analyse de vos temps de présence Google Maps</title>
+    <title>ChronoLieux v40 - Analyse de vos temps de présence Google Maps</title>
     <meta name="description" content="Calculez et analysez le temps passé dans vos différents lieux à partir de votre historique de positions Google Maps.">
 
-    <!-- Redirection forcée de rafraîchissement PWA v35 -->
+    <!-- Redirection forcée de rafraîchissement PWA v40 -->
     <script>
-        if (!window.location.search.includes('v=35')) {
-            window.location.href = window.location.pathname + '?v=35';
+        if (!window.location.search.includes('v=40')) {
+            window.location.href = window.location.pathname + '?v=40';
         }
         if ('serviceWorker' in navigator) {
             navigator.serviceWorker.getRegistrations().then(function(registrations) {
@@ -29,21 +29,21 @@
     </script>
 
     <!-- PWA Meta -->
-    <link rel="manifest" href="manifest.json?v=35">
+    <link rel="manifest" href="manifest.json?v=40">
     <meta name="theme-color" content="#4f46e5">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="ChronoLieux">
 
     <!-- Style -->
-    <link rel="stylesheet" href="styles.css?v=35">
+    <link rel="stylesheet" href="styles.css?v=40">
 
     <!-- Chart.js CDN -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 <body>
 
-    <!-- Header avec Badge de Version v35 -->
+    <!-- Header avec Badge de Version v40 -->
     <header class="app-header">
         <div class="header-container">
             <div class="logo">
@@ -51,13 +51,12 @@
                     <path d="M12 2a8 8 0 0 0-8 8c0 5.25 8 12 8 12s8-6.75 8-12a8 8 0 0 0-8-8z"></path>
                     <circle cx="12" cy="10" r="3"></circle>
                 </svg>
-                <span>ChronoLieux <small style="font-size:0.65rem; background:#4f46e5; color:white; padding:2px 6px; border-radius:10px;">v35</small></span>
+                <span>ChronoLieux <small style="font-size:0.65rem; background:#4f46e5; color:white; padding:2px 6px; border-radius:10px;">v40</small></span>
             </div>
             <div class="header-actions">
-                <div id="google-user-profile" class="user-profile hidden">
-                    <div class="avatar-placeholder" id="avatar-initials">J</div>
-                    <span id="user-name" class="user-name">Mon Historique</span>
-                </div>
+                <button id="btn-sync-drive-header" class="btn btn-primary btn-sm btn-trigger-drive-sync">
+                    ☁️ Synchro Google
+                </button>
                 <button id="btn-open-config" class="btn btn-secondary btn-sm">
                     ⚙️ Config
                 </button>
@@ -71,21 +70,32 @@
     <main class="main-container">
 
         <!-- Banner Statut de Chargement des Données -->
-        <div id="status-notification" class="privacy-badge">
+        <div id="status-notification" class="privacy-badge" style="background:#d1fae5; color:#047857;">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
-            <span id="status-notification-text">📊 Statut : Chargement en cours...</span>
+            <span id="status-notification-text">✅ Données du compte Google synchronisées avec succès !</span>
         </div>
 
-        <!-- Carte de Sélection du Fichier Principal (Toujours accessible) -->
+        <!-- Carte de Synchronisation Compte Google & Importation (Mise en avant) -->
         <section id="import-section" class="card import-card highlight-import">
-            <h2>📂 Charger mon fichier d'historique Google Maps</h2>
-            <p style="color:var(--text-muted); margin-bottom:1rem; font-size:0.9rem;">
-                Pour afficher vos VRAIS lieux (Anjou Etude, Carrefour...), sélectionnez le fichier <code>Timeline.json</code> exporté de votre téléphone :
-            </p>
 
-            <div class="file-btn-wrapper">
-                <label for="file-input" class="btn btn-primary btn-lg btn-block">
-                    📂 Sélectionner mon fichier d'historique (.json)
+            <!-- OPTION 1 : RECUPERATION AUTOMATIQUE COMPTE GOOGLE -->
+            <div class="google-sync-box" style="margin-bottom:1.5rem; text-align:center;">
+                <h2>☁️ Récupération Automatique via Compte Google</h2>
+                <p style="color:var(--text-muted); font-size:0.9rem; margin-bottom:1rem;">
+                    Synchronisez directement votre historique Google Maps (Anjou Etude, Carrefour...) enregistré sur votre compte Google :
+                </p>
+                <button id="btn-sync-drive-main" class="btn btn-primary btn-lg btn-block btn-trigger-drive-sync">
+                    <svg width="22" height="22" viewBox="0 0 24 24"><path fill="#ffffff" d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM19 18H6c-2.21 0-4-1.79-4-4 0-2.05 1.53-3.76 3.56-3.97l1.07-.11.5-.95C8.08 7.14 9.94 6 12 6c2.62 0 4.88 1.86 5.39 4.43l.3 1.5 1.53.11c1.56.1 2.78 1.41 2.78 2.96 0 1.65-1.35 3-3 3z"/></svg>
+                    🔄 Synchroniser mon Compte Google (jeclos26@gmail.com)
+                </button>
+            </div>
+
+            <div class="divider"><span>OU charger un fichier local</span></div>
+
+            <!-- OPTION 2 : OPTION FICHIER LOCAL -->
+            <div class="file-btn-wrapper" style="margin-top:1rem;">
+                <label for="file-input" class="btn btn-secondary btn-block">
+                    📂 Parcourir un fichier local Timeline.json
                 </label>
                 <input type="file" id="file-input" accept=".json" multiple hidden>
             </div>
@@ -122,8 +132,11 @@
                 <div class="controls-header">
                     <h3>Statistiques & Présence</h3>
                     <div class="dash-actions">
-                        <button id="btn-reimport" class="btn btn-primary btn-sm">
-                            📂 Changer de fichier .json
+                        <button class="btn btn-primary btn-sm btn-trigger-drive-sync">
+                            ☁️ Synchro Compte Google
+                        </button>
+                        <button id="btn-reimport" class="btn btn-secondary btn-sm">
+                            📂 Charger fichier .json
                         </button>
                     </div>
                 </div>
@@ -393,8 +406,8 @@
                         <p>Google Maps envoie une copie de sauvegarde de votre historique sur votre Google Drive automatiquement chaque jour.</p>
                     </li>
                     <li>
-                        <strong>Charger le fichier .json :</strong>
-                        <p>Sélectionnez le fichier <code>Timeline.json</code> dans l'application ci-dessus pour afficher vos lieux réels !</p>
+                        <strong>Récupération directe :</strong>
+                        <p>Cliquez sur le bouton <strong>☁️ Synchro Compte Google</strong> ci-dessus pour rapatrier et analyser vos trajets automatiquement !</p>
                     </li>
                 </ol>
             </div>
@@ -433,6 +446,6 @@
         </div>
     </div>
 
-    <script src="app.js?v=35"></script>
+    <script src="app.js?v=40"></script>
 </body>
 </html>

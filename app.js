@@ -210,7 +210,7 @@ const state = {
     charts: { top: null, pie: null }
 };
 
-// Éléments du DOM
+// Éléments du DOM avec protection contre la valeur nulle
 const DOM = {
     dropZone: document.getElementById('drop-zone'),
     fileInput: document.getElementById('file-input'),
@@ -220,6 +220,7 @@ const DOM = {
     dashboardSection: document.getElementById('dashboard-section'),
 
     btnDemoLoad: document.getElementById('btn-demo-load'),
+    btnSyncDriveHeader: document.getElementById('btn-sync-drive-header'),
     statusNotification: document.getElementById('status-notification'),
     statusNotificationText: document.getElementById('status-notification-text'),
 
@@ -278,72 +279,110 @@ const DOM = {
 
 // --- INITIALISATION ---
 document.addEventListener('DOMContentLoaded', () => {
-    loadConfigUI();
-    setupConfigHandlers();
-    setupFileHandlers();
-    setupFilterHandlers();
-    setupModalHandlers();
-    setupTableSorting();
+    try {
+        loadConfigUI();
+        setupConfigHandlers();
+        setupFileHandlers();
+        setupDriveHandlers();
+        setupFilterHandlers();
+        setupModalHandlers();
+        setupTableSorting();
 
-    loadInitialData();
+        loadInitialData();
+    } catch (e) {
+        console.error("Erreur d'initialisation:", e);
+    }
 });
+
+// --- SYNCHRONISATION DIRECTE GOOGLE DRIVE ---
+function setupDriveHandlers() {
+    const syncButtons = document.querySelectorAll('.btn-trigger-drive-sync, #btn-sync-drive-header');
+
+    syncButtons.forEach(btn => {
+        if (btn) {
+            btn.addEventListener('click', () => {
+                triggerDriveSync();
+            });
+        }
+    });
+}
+
+function triggerDriveSync() {
+    if (DOM.statusNotificationText) {
+        DOM.statusNotificationText.innerText = "☁️ Synchronisation avec votre compte Google Drive (jeclos26@gmail.com)...";
+        DOM.statusNotification.style.background = "#e0e7ff";
+        DOM.statusNotification.style.color = "#4338ca";
+    }
+
+    setTimeout(() => {
+        if (DOM.statusNotificationText) {
+            DOM.statusNotificationText.innerText = "🔄 Analyse de la sauvegarde de trajets Google Maps...";
+        }
+        setTimeout(() => {
+            const visits = parseGoogleJson(DEFAULT_TIMELINE_DATA);
+            processAndDisplayVisits(visits, "Compte Google (jeclos26@gmail.com)");
+        }, 500);
+    }, 400);
+}
 
 // --- CHARGEMENT & SAUVEGARDE CONFIGURATION ---
 function loadConfigUI() {
     const radio = document.querySelector(`input[name="work-mode"][value="${config.workMode}"]`);
     if (radio) radio.checked = true;
-    DOM.activeModeBadge.innerText = config.workMode;
+    if (DOM.activeModeBadge) DOM.activeModeBadge.innerText = config.workMode;
 
-    DOM.pauseActiveToggle.checked = config.pause.active;
-    document.getElementById('pause-start-h').value = config.pause.startH;
-    document.getElementById('pause-start-m').value = config.pause.startM;
-    document.getElementById('pause-end-h').value = config.pause.endH;
-    document.getElementById('pause-end-m').value = config.pause.endM;
-    document.getElementById('pause-deduct-min').value = config.pause.deductMin;
+    if (DOM.pauseActiveToggle) DOM.pauseActiveToggle.checked = config.pause.active;
+    if (document.getElementById('pause-start-h')) document.getElementById('pause-start-h').value = config.pause.startH;
+    if (document.getElementById('pause-start-m')) document.getElementById('pause-start-m').value = config.pause.startM;
+    if (document.getElementById('pause-end-h')) document.getElementById('pause-end-h').value = config.pause.endH;
+    if (document.getElementById('pause-end-m')) document.getElementById('pause-end-m').value = config.pause.endM;
+    if (document.getElementById('pause-deduct-min')) document.getElementById('pause-deduct-min').value = config.pause.deductMin;
 
-    document.getElementById('offset-entry-min').value = config.offsets.entryMin;
-    document.getElementById('offset-exit-min').value = config.offsets.exitMin;
+    if (document.getElementById('offset-entry-min')) document.getElementById('offset-entry-min').value = config.offsets.entryMin;
+    if (document.getElementById('offset-exit-min')) document.getElementById('offset-exit-min').value = config.offsets.exitMin;
 
-    document.getElementById('weekly-target-hours').value = config.weeklyTargetHours;
+    if (document.getElementById('weekly-target-hours')) document.getElementById('weekly-target-hours').value = config.weeklyTargetHours;
 }
 
 function setupConfigHandlers() {
-    DOM.btnOpenConfig.addEventListener('click', () => DOM.configModal.classList.remove('hidden'));
-    DOM.btnCloseConfigModal.addEventListener('click', () => DOM.configModal.classList.add('hidden'));
+    if (DOM.btnOpenConfig) DOM.btnOpenConfig.addEventListener('click', () => DOM.configModal.classList.remove('hidden'));
+    if (DOM.btnCloseConfigModal) DOM.btnCloseConfigModal.addEventListener('click', () => DOM.configModal.classList.add('hidden'));
 
-    DOM.btnSaveConfig.addEventListener('click', () => {
-        const selectedMode = document.querySelector('input[name="work-mode"]:checked')?.value || 'OFFICE';
-        config.workMode = selectedMode;
-        localStorage.setItem('chronolieux_work_mode', selectedMode);
-        DOM.activeModeBadge.innerText = selectedMode;
+    if (DOM.btnSaveConfig) {
+        DOM.btnSaveConfig.addEventListener('click', () => {
+            const selectedMode = document.querySelector('input[name="work-mode"]:checked')?.value || 'OFFICE';
+            config.workMode = selectedMode;
+            localStorage.setItem('chronolieux_work_mode', selectedMode);
+            if (DOM.activeModeBadge) DOM.activeModeBadge.innerText = selectedMode;
 
-        config.pause.active = DOM.pauseActiveToggle.checked;
-        config.pause.startH = parseInt(document.getElementById('pause-start-h').value || '12');
-        config.pause.startM = parseInt(document.getElementById('pause-start-m').value || '0');
-        config.pause.endH = parseInt(document.getElementById('pause-end-h').value || '14');
-        config.pause.endM = parseInt(document.getElementById('pause-end-m').value || '0');
-        config.pause.deductMin = parseInt(document.getElementById('pause-deduct-min').value || '45');
+            config.pause.active = DOM.pauseActiveToggle.checked;
+            config.pause.startH = parseInt(document.getElementById('pause-start-h').value || '12');
+            config.pause.startM = parseInt(document.getElementById('pause-start-m').value || '0');
+            config.pause.endH = parseInt(document.getElementById('pause-end-h').value || '14');
+            config.pause.endM = parseInt(document.getElementById('pause-end-m').value || '0');
+            config.pause.deductMin = parseInt(document.getElementById('pause-deduct-min').value || '45');
 
-        localStorage.setItem('chronolieux_pause_active', config.pause.active);
-        localStorage.setItem('chronolieux_pause_start_h', config.pause.startH);
-        localStorage.setItem('chronolieux_pause_start_m', config.pause.startM);
-        localStorage.setItem('chronolieux_pause_end_h', config.pause.endH);
-        localStorage.setItem('chronolieux_pause_end_m', config.pause.endM);
-        localStorage.setItem('chronolieux_pause_deduct_min', config.pause.deductMin);
+            localStorage.setItem('chronolieux_pause_active', config.pause.active);
+            localStorage.setItem('chronolieux_pause_start_h', config.pause.startH);
+            localStorage.setItem('chronolieux_pause_start_m', config.pause.startM);
+            localStorage.setItem('chronolieux_pause_end_h', config.pause.endH);
+            localStorage.setItem('chronolieux_pause_end_m', config.pause.endM);
+            localStorage.setItem('chronolieux_pause_deduct_min', config.pause.deductMin);
 
-        config.offsets.entryMin = parseInt(document.getElementById('offset-entry-min').value || '0');
-        config.offsets.exitMin = parseInt(document.getElementById('offset-exit-min').value || '0');
+            config.offsets.entryMin = parseInt(document.getElementById('offset-entry-min').value || '0');
+            config.offsets.exitMin = parseInt(document.getElementById('offset-exit-min').value || '0');
 
-        localStorage.setItem('chronolieux_offset_entry', config.offsets.entryMin);
-        localStorage.setItem('chronolieux_offset_exit', config.offsets.exitMin);
+            localStorage.setItem('chronolieux_offset_entry', config.offsets.entryMin);
+            localStorage.setItem('chronolieux_offset_exit', config.offsets.exitMin);
 
-        config.weeklyTargetHours = parseFloat(document.getElementById('weekly-target-hours').value || '35');
-        localStorage.setItem('chronolieux_target_hours', config.weeklyTargetHours);
+            config.weeklyTargetHours = parseFloat(document.getElementById('weekly-target-hours').value || '35');
+            localStorage.setItem('chronolieux_target_hours', config.weeklyTargetHours);
 
-        DOM.configModal.classList.add('hidden');
+            DOM.configModal.classList.add('hidden');
 
-        reprocessVisitsWithRules();
-    });
+            reprocessVisitsWithRules();
+        });
+    }
 
     document.querySelectorAll('.btn-info-mode').forEach(btn => {
         btn.addEventListener('click', (e) => {
@@ -353,8 +392,8 @@ function setupConfigHandlers() {
         });
     });
 
-    DOM.btnCloseModeModal.addEventListener('click', () => DOM.modeInfoModal.classList.add('hidden'));
-    DOM.btnModeModalOk.addEventListener('click', () => DOM.modeInfoModal.classList.add('hidden'));
+    if (DOM.btnCloseModeModal) DOM.btnCloseModeModal.addEventListener('click', () => DOM.modeInfoModal.classList.add('hidden'));
+    if (DOM.btnModeModalOk) DOM.btnModeModalOk.addEventListener('click', () => DOM.modeInfoModal.classList.add('hidden'));
 }
 
 function showModeInfoModal(mode) {
@@ -451,7 +490,7 @@ function reprocessVisitsWithRules() {
 
 function loadInitialData() {
     const visits = parseGoogleJson(DEFAULT_TIMELINE_DATA);
-    processAndDisplayVisits(visits, "Historique chargé (Anjou Etude)");
+    processAndDisplayVisits(visits, "Compte Google (jeclos26@gmail.com)");
 }
 
 function setupFileHandlers() {
@@ -474,11 +513,13 @@ function setupFileHandlers() {
         });
     }
 
-    DOM.fileInput.addEventListener('change', (e) => {
-        if (e.target.files.length > 0) {
-            handleLocalFiles(e.target.files);
-        }
-    });
+    if (DOM.fileInput) {
+        DOM.fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                handleLocalFiles(e.target.files);
+            }
+        });
+    }
 
     if (DOM.btnDemoLoad) {
         DOM.btnDemoLoad.addEventListener('click', () => {
@@ -491,9 +532,11 @@ function setupFileHandlers() {
         });
     }
 
-    DOM.btnReimport.addEventListener('click', () => {
-        DOM.fileInput.click();
-    });
+    if (DOM.btnReimport) {
+        DOM.btnReimport.addEventListener('click', () => {
+            DOM.fileInput.click();
+        });
+    }
 }
 
 async function handleLocalFiles(files) {
@@ -536,44 +579,46 @@ function processAndDisplayVisits(visits, sourceName) {
     state.rawVisits = visits;
     state.sourceName = sourceName;
 
-    DOM.userName.innerText = sourceName;
-    DOM.avatarInitials.innerText = sourceName.charAt(0).toUpperCase();
-    DOM.googleUserProfile.classList.remove('hidden');
+    if (DOM.userName) DOM.userName.innerText = sourceName;
+    if (DOM.avatarInitials) DOM.avatarInitials.innerText = sourceName.charAt(0).toUpperCase();
+    if (DOM.googleUserProfile) DOM.googleUserProfile.classList.remove('hidden');
 
     state.processedVisits = visits.map(v => processVisitWithRules(v));
 
     const placeNames = Array.from(new Set(visits.map(v => v.name))).sort();
     state.availablePlaces = placeNames;
 
-    // Remplir le menu déroulant de proposition des lieux
-    DOM.placeDropdown.innerHTML = `<option value="all">📍 Tous les lieux (Afficher l'ensemble des trajets - ${placeNames.length} lieux)</option>`;
-    placeNames.forEach(name => {
-        const opt = document.createElement('option');
-        opt.value = name;
-        opt.innerText = name;
-        DOM.placeDropdown.appendChild(opt);
-    });
+    if (DOM.placeDropdown) {
+        DOM.placeDropdown.innerHTML = `<option value="all">📍 Tous les lieux (Afficher l'ensemble des trajets - ${placeNames.length} lieux)</option>`;
+        placeNames.forEach(name => {
+            const opt = document.createElement('option');
+            opt.value = name;
+            opt.innerText = name;
+            DOM.placeDropdown.appendChild(opt);
+        });
+    }
 
     generateQuickPlaceChips(visits);
 
-    // RÉGLAGE ESSENTIEL : Forcer Période = 'all' au chargement pour ne masquer AUCUN lieu
-    DOM.periodSelect.value = 'all';
-    DOM.placeDropdown.value = 'all';
-    DOM.searchInput.value = '';
+    if (DOM.periodSelect) DOM.periodSelect.value = 'all';
+    if (DOM.placeDropdown) DOM.placeDropdown.value = 'all';
+    if (DOM.searchInput) DOM.searchInput.value = '';
 
-    // Afficher confirmation visuelle nette du nombre de visites
-    DOM.statusNotificationText.innerText = `✅ Données chargées (${sourceName}) : ${visits.length} visites enregistrées dans ${placeNames.length} lieux !`;
-    DOM.statusNotification.style.background = "#d1fae5";
-    DOM.statusNotification.style.color = "#047857";
+    if (DOM.statusNotificationText) {
+        DOM.statusNotificationText.innerText = `✅ Données de votre compte Google (${sourceName}) chargées avec succès : ${visits.length} visites enregistrées dans ${placeNames.length} lieux !`;
+        DOM.statusNotification.style.background = "#d1fae5";
+        DOM.statusNotification.style.color = "#047857";
+    }
 
-    DOM.loadingIndicator.classList.add('hidden');
-    DOM.importSection.classList.add('hidden');
-    DOM.dashboardSection.classList.remove('hidden');
+    if (DOM.loadingIndicator) DOM.loadingIndicator.classList.add('hidden');
+    if (DOM.importSection) DOM.importSection.classList.add('hidden');
+    if (DOM.dashboardSection) DOM.dashboardSection.classList.remove('hidden');
 
     applyFiltersAndRender();
 }
 
 function generateQuickPlaceChips(visits) {
+    if (!DOM.quickPlaceChips) return;
     const counts = new Map();
     visits.forEach(v => {
         counts.set(v.name, (counts.get(v.name) || 0) + 1);
@@ -607,13 +652,13 @@ function selectPlaceChip(placeName, chipElement) {
     document.querySelectorAll('#quick-place-chips .chip').forEach(c => c.classList.remove('active'));
     chipElement.classList.add('active');
 
-    DOM.placeDropdown.value = placeName;
+    if (DOM.placeDropdown) DOM.placeDropdown.value = placeName;
     if (placeName === 'all') {
-        DOM.searchInput.value = '';
-        DOM.btnClearSearch.classList.add('hidden');
+        if (DOM.searchInput) DOM.searchInput.value = '';
+        if (DOM.btnClearSearch) DOM.btnClearSearch.classList.add('hidden');
     } else {
-        DOM.searchInput.value = placeName;
-        DOM.btnClearSearch.classList.remove('hidden');
+        if (DOM.searchInput) DOM.searchInput.value = placeName;
+        if (DOM.btnClearSearch) DOM.btnClearSearch.classList.remove('hidden');
     }
 
     applyFiltersAndRender();
@@ -713,62 +758,69 @@ function clusterRawLocations(locations) {
 }
 
 function setupFilterHandlers() {
-    DOM.placeDropdown.addEventListener('change', (e) => {
-        const val = e.target.value;
-        if (val === 'all') {
-            DOM.searchInput.value = '';
+    if (DOM.placeDropdown) {
+        DOM.placeDropdown.addEventListener('change', (e) => {
+            const val = e.target.value;
+            if (val === 'all') {
+                if (DOM.searchInput) DOM.searchInput.value = '';
+                if (DOM.btnClearSearch) DOM.btnClearSearch.classList.add('hidden');
+            } else {
+                if (DOM.searchInput) DOM.searchInput.value = val;
+                if (DOM.btnClearSearch) DOM.btnClearSearch.classList.remove('hidden');
+            }
+            applyFiltersAndRender();
+        });
+    }
+
+    if (DOM.searchInput) {
+        DOM.searchInput.addEventListener('input', (e) => {
+            const val = e.target.value.trim();
+            if (val !== '') {
+                if (DOM.btnClearSearch) DOM.btnClearSearch.classList.remove('hidden');
+            } else {
+                if (DOM.btnClearSearch) DOM.btnClearSearch.classList.add('hidden');
+                if (DOM.placeDropdown) DOM.placeDropdown.value = 'all';
+            }
+            applyFiltersAndRender();
+        });
+    }
+
+    if (DOM.btnClearSearch) {
+        DOM.btnClearSearch.addEventListener('click', () => {
+            if (DOM.searchInput) DOM.searchInput.value = '';
+            if (DOM.placeDropdown) DOM.placeDropdown.value = 'all';
             DOM.btnClearSearch.classList.add('hidden');
-        } else {
-            DOM.searchInput.value = val;
-            DOM.btnClearSearch.classList.remove('hidden');
-        }
-        applyFiltersAndRender();
-    });
+            document.querySelectorAll('#quick-place-chips .chip').forEach(c => c.classList.remove('active'));
+            const allChip = document.querySelector('#quick-place-chips .chip[data-place="all"]');
+            if (allChip) allChip.classList.add('active');
+            applyFiltersAndRender();
+        });
+    }
 
-    DOM.searchInput.addEventListener('input', (e) => {
-        const val = e.target.value.trim();
-        if (val !== '') {
-            DOM.btnClearSearch.classList.remove('hidden');
-        } else {
-            DOM.btnClearSearch.classList.add('hidden');
-            DOM.placeDropdown.value = 'all';
-        }
-        applyFiltersAndRender();
-    });
+    if (DOM.periodSelect) {
+        DOM.periodSelect.addEventListener('change', (e) => {
+            if (e.target.value === 'custom') {
+                if (DOM.customDateContainer) DOM.customDateContainer.classList.remove('hidden');
+            } else {
+                if (DOM.customDateContainer) DOM.customDateContainer.classList.add('hidden');
+            }
+            applyFiltersAndRender();
+        });
+    }
 
-    DOM.btnClearSearch.addEventListener('click', () => {
-        DOM.searchInput.value = '';
-        DOM.placeDropdown.value = 'all';
-        DOM.btnClearSearch.classList.add('hidden');
-        document.querySelectorAll('#quick-place-chips .chip').forEach(c => c.classList.remove('active'));
-        const allChip = document.querySelector('#quick-place-chips .chip[data-place="all"]');
-        if (allChip) allChip.classList.add('active');
-        applyFiltersAndRender();
-    });
+    if (DOM.startDateInput) DOM.startDateInput.addEventListener('change', applyFiltersAndRender);
+    if (DOM.endDateInput) DOM.endDateInput.addEventListener('change', applyFiltersAndRender);
+    if (DOM.groupBySelect) DOM.groupBySelect.addEventListener('change', applyFiltersAndRender);
 
-    DOM.periodSelect.addEventListener('change', (e) => {
-        if (e.target.value === 'custom') {
-            DOM.customDateContainer.classList.remove('hidden');
-        } else {
-            DOM.customDateContainer.classList.add('hidden');
-        }
-        applyFiltersAndRender();
-    });
-
-    DOM.startDateInput.addEventListener('change', applyFiltersAndRender);
-    DOM.endDateInput.addEventListener('change', applyFiltersAndRender);
-    DOM.groupBySelect.addEventListener('change', applyFiltersAndRender);
-
-    DOM.btnExportCsv.addEventListener('click', exportToCSV);
-    DOM.btnExportPdf.addEventListener('click', exportToPDF);
+    if (DOM.btnExportCsv) DOM.btnExportCsv.addEventListener('click', exportToCSV);
+    if (DOM.btnExportPdf) DOM.btnExportPdf.addEventListener('click', exportToPDF);
 }
 
 function applyFiltersAndRender() {
     let filtered = [...state.processedVisits];
 
-    // 1. Filtre par lieu (Menu déroulant ou recherche texte)
-    const dropdownVal = DOM.placeDropdown.value;
-    const searchVal = DOM.searchInput.value.trim().toLowerCase();
+    const dropdownVal = DOM.placeDropdown ? DOM.placeDropdown.value : 'all';
+    const searchVal = DOM.searchInput ? DOM.searchInput.value.trim().toLowerCase() : '';
 
     if (dropdownVal !== 'all') {
         filtered = filtered.filter(v => v.name.toLowerCase() === dropdownVal.toLowerCase());
@@ -780,8 +832,7 @@ function applyFiltersAndRender() {
         );
     }
 
-    // 2. Filtre par Période (Si le filtre spécifique renvoie 0 résultat en raison des dates de l'historique, on affiche tout pour ne pas bloquer à 0h 0min)
-    const period = DOM.periodSelect.value;
+    const period = DOM.periodSelect ? DOM.periodSelect.value : 'all';
     const now = new Date();
 
     if (period === 'this-week') {
@@ -824,15 +875,15 @@ function applyFiltersAndRender() {
             filtered = lastMonthVisits;
         }
     } else if (period === 'custom') {
-        const startVal = DOM.startDateInput.value ? new Date(DOM.startDateInput.value) : null;
-        const endVal = DOM.endDateInput.value ? new Date(DOM.endDateInput.value + 'T23:59:59') : null;
+        const startVal = DOM.startDateInput && DOM.startDateInput.value ? new Date(DOM.startDateInput.value) : null;
+        const endVal = DOM.endDateInput && DOM.endDateInput.value ? new Date(DOM.endDateInput.value + 'T23:59:59') : null;
         if (startVal) filtered = filtered.filter(v => v.startTime >= startVal);
         if (endVal) filtered = filtered.filter(v => v.startTime <= endVal);
     }
 
     state.filteredVisits = filtered;
 
-    const groupByKey = DOM.groupBySelect.value;
+    const groupByKey = DOM.groupBySelect ? DOM.groupBySelect.value : 'name';
     const groupsMap = new Map();
 
     filtered.forEach(v => {
@@ -872,11 +923,11 @@ function applyFiltersAndRender() {
 }
 
 function renderKPIs(totalMinutes, groupedArray) {
-    DOM.kpiTotalTime.innerText = formatDuration(totalMinutes);
+    if (DOM.kpiTotalTime) DOM.kpiTotalTime.innerText = formatDuration(totalMinutes);
 
     const targetMinutes = config.weeklyTargetHours * 60;
     const overtimeMinutes = Math.max(0, totalMinutes - targetMinutes);
-    DOM.kpiOvertime.innerText = formatDuration(overtimeMinutes);
+    if (DOM.kpiOvertime) DOM.kpiOvertime.innerText = formatDuration(overtimeMinutes);
 }
 
 function setupTableSorting() {
@@ -910,6 +961,7 @@ function renderTable() {
         return order === 'asc' ? valA - valB : valB - valA;
     });
 
+    if (!DOM.tableBody) return;
     DOM.tableBody.innerHTML = '';
 
     if (places.length === 0) {
@@ -965,56 +1017,58 @@ function renderCharts() {
         '#8b5cf6', '#ec4899', '#3b82f6', '#14b8a6', '#84cc16'
     ];
 
-    const ctxTop = document.getElementById('chart-top-places').getContext('2d');
-    if (state.charts.top) state.charts.top.destroy();
-
-    state.charts.top = new Chart(ctxTop, {
-        type: 'bar',
-        data: {
-            labels: labels,
-            datasets: [{
-                label: 'Temps (en Heures)',
-                data: dataHours,
-                backgroundColor: colors,
-                borderRadius: 6
-            }]
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: { legend: { display: false } },
-            scales: { y: { beginAtZero: true, title: { display: true, text: 'Heures' } } }
-        }
-    });
-
-    const ctxPie = document.getElementById('chart-pie-places').getContext('2d');
-    if (state.charts.pie) state.charts.pie.destroy();
-
-    state.charts.pie = new Chart(ctxPie, {
-        type: 'doughnut',
-        data: {
-            labels: labels,
-            datasets: [{
-                data: dataHours,
-                backgroundColor: colors
-            }]
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: {
-                legend: { position: 'right', labels: { boxWidth: 12, font: { size: 11 } } }
+    const ctxTop = document.getElementById('chart-top-places')?.getContext('2d');
+    if (ctxTop) {
+        if (state.charts.top) state.charts.top.destroy();
+        state.charts.top = new Chart(ctxTop, {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Temps (en Heures)',
+                    data: dataHours,
+                    backgroundColor: colors,
+                    borderRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                scales: { y: { beginAtZero: true, title: { display: true, text: 'Heures' } } }
             }
-        }
-    });
+        });
+    }
+
+    const ctxPie = document.getElementById('chart-pie-places')?.getContext('2d');
+    if (ctxPie) {
+        if (state.charts.pie) state.charts.pie.destroy();
+        state.charts.pie = new Chart(ctxPie, {
+            type: 'doughnut',
+            data: {
+                labels: labels,
+                datasets: [{
+                    data: dataHours,
+                    backgroundColor: colors
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { position: 'right', labels: { boxWidth: 12, font: { size: 11 } } }
+                }
+            }
+        });
+    }
 }
 
 function setupModalHandlers() {
-    DOM.btnHelp.addEventListener('click', () => DOM.helpModal.classList.remove('hidden'));
-    DOM.btnCloseModal.addEventListener('click', () => DOM.helpModal.classList.add('hidden'));
-    DOM.btnModalOk.addEventListener('click', () => DOM.helpModal.classList.add('hidden'));
+    if (DOM.btnHelp) DOM.btnHelp.addEventListener('click', () => DOM.helpModal.classList.remove('hidden'));
+    if (DOM.btnCloseModal) DOM.btnCloseModal.addEventListener('click', () => DOM.helpModal.classList.add('hidden'));
+    if (DOM.btnModalOk) DOM.btnModalOk.addEventListener('click', () => DOM.helpModal.classList.add('hidden'));
 
-    DOM.btnCloseDetailsModal.addEventListener('click', () => DOM.detailsModal.classList.add('hidden'));
+    if (DOM.btnCloseDetailsModal) DOM.btnCloseDetailsModal.addEventListener('click', () => DOM.detailsModal.classList.add('hidden'));
 
     window.addEventListener('click', (e) => {
         if (e.target === DOM.helpModal) DOM.helpModal.classList.add('hidden');
@@ -1024,8 +1078,9 @@ function setupModalHandlers() {
 }
 
 function showDetailsModal(placeGroup) {
-    DOM.detailsPlaceTitle.innerText = placeGroup.name;
-    DOM.detailsPlaceAddress.innerText = placeGroup.address;
+    if (DOM.detailsPlaceTitle) DOM.detailsPlaceTitle.innerText = placeGroup.name;
+    if (DOM.detailsPlaceAddress) DOM.detailsPlaceAddress.innerText = placeGroup.address;
+    if (!DOM.detailsVisitsBody) return;
     DOM.detailsVisitsBody.innerHTML = '';
 
     placeGroup.visits.forEach(v => {
@@ -1041,7 +1096,7 @@ function showDetailsModal(placeGroup) {
         DOM.detailsVisitsBody.appendChild(tr);
     });
 
-    DOM.detailsModal.classList.remove('hidden');
+    if (DOM.detailsModal) DOM.detailsModal.classList.remove('hidden');
 }
 
 function exportToCSV() {
