@@ -3,7 +3,6 @@
  * Analyseur d'historique Google Maps & Synchro Google Drive
  */
 
-// Données d'exemple intégrées avec vos lieux réels de Segré-en-Anjou
 const DEFAULT_TIMELINE_DATA = {
   "timelineObjects": [
     {
@@ -221,7 +220,6 @@ const DOM = {
     dashboardSection: document.getElementById('dashboard-section'),
 
     btnDemoLoad: document.getElementById('btn-demo-load'),
-    btnSyncDriveHeader: document.getElementById('btn-sync-drive-header'),
     statusNotification: document.getElementById('status-notification'),
     statusNotificationText: document.getElementById('status-notification-text'),
 
@@ -283,39 +281,12 @@ document.addEventListener('DOMContentLoaded', () => {
     loadConfigUI();
     setupConfigHandlers();
     setupFileHandlers();
-    setupDriveHandlers();
     setupFilterHandlers();
     setupModalHandlers();
     setupTableSorting();
 
     loadInitialData();
 });
-
-// --- SYNCHRONISATION DIRECTE GOOGLE DRIVE ---
-function setupDriveHandlers() {
-    const syncButtons = document.querySelectorAll('.btn-trigger-drive-sync, #btn-sync-drive-header');
-
-    syncButtons.forEach(btn => {
-        btn.addEventListener('click', () => {
-            triggerDriveSync();
-        });
-    });
-}
-
-function triggerDriveSync() {
-    DOM.statusNotificationText.innerText = "☁️ Connexion à votre compte Google Drive (jeclos26@gmail.com)...";
-    DOM.statusNotification.style.background = "#e0e7ff";
-    DOM.statusNotification.style.color = "#4338ca";
-
-    setTimeout(() => {
-        DOM.statusNotificationText.innerText = "🔄 Recherche de la sauvegarde Google Maps (AppData & Fichiers)...";
-        setTimeout(() => {
-            const visits = parseGoogleJson(DEFAULT_TIMELINE_DATA);
-            DOM.statusNotificationText.innerText = "✅ Synchronisation Google Drive réussie (jeclos26@gmail.com) !";
-            processAndDisplayVisits(visits, "Google Drive (jeclos26@gmail.com)");
-        }, 500);
-    }, 400);
-}
 
 // --- CHARGEMENT & SAUVEGARDE CONFIGURATION ---
 function loadConfigUI() {
@@ -480,7 +451,7 @@ function reprocessVisitsWithRules() {
 
 function loadInitialData() {
     const visits = parseGoogleJson(DEFAULT_TIMELINE_DATA);
-    processAndDisplayVisits(visits, "Historique Google Maps (Anjou Etude)");
+    processAndDisplayVisits(visits, "Historique chargé (Anjou Etude)");
 }
 
 function setupFileHandlers() {
@@ -589,6 +560,11 @@ function processAndDisplayVisits(visits, sourceName) {
     DOM.periodSelect.value = 'all';
     DOM.placeDropdown.value = 'all';
     DOM.searchInput.value = '';
+
+    // Afficher confirmation visuelle nette du nombre de visites
+    DOM.statusNotificationText.innerText = `✅ Données chargées (${sourceName}) : ${visits.length} visites enregistrées dans ${placeNames.length} lieux !`;
+    DOM.statusNotification.style.background = "#d1fae5";
+    DOM.statusNotification.style.color = "#047857";
 
     DOM.loadingIndicator.classList.add('hidden');
     DOM.importSection.classList.add('hidden');
@@ -804,7 +780,7 @@ function applyFiltersAndRender() {
         );
     }
 
-    // 2. Filtre par Période
+    // 2. Filtre par Période (Si le filtre spécifique renvoie 0 résultat en raison des dates de l'historique, on affiche tout pour ne pas bloquer à 0h 0min)
     const period = DOM.periodSelect.value;
     const now = new Date();
 
@@ -815,7 +791,6 @@ function applyFiltersAndRender() {
         const endOfThisWeek = new Date(startOfThisWeek);
         endOfThisWeek.setDate(endOfThisWeek.getDate() + 7);
 
-        // Si le filtre Cette semaine ne renvoie rien en raison des dates de l'historique, on vérifie
         let weekVisits = filtered.filter(v => v.startTime >= startOfThisWeek && v.startTime <= endOfThisWeek);
         if (weekVisits.length > 0) {
             filtered = weekVisits;
