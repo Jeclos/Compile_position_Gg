@@ -1,4 +1,4 @@
-const CACHE_NAME = 'chronolieux-v60';
+const CACHE_NAME = 'chronolieux-v65';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
