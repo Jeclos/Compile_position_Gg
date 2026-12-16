@@ -6,13 +6,13 @@
     <meta http-equiv="cache-control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
-    <title>ChronoLieux v50 - Analyse de vos temps de présence Google Maps</title>
+    <title>ChronoLieux v60 - Analyse de vos temps de présence Google Maps</title>
     <meta name="description" content="Calculez et analysez le temps passé dans vos différents lieux à partir de votre historique de positions Google Maps.">
 
-    <!-- Redirection forcée de rafraîchissement PWA v50 -->
+    <!-- Redirection forcée de rafraîchissement PWA v60 -->
     <script>
-        if (!window.location.search.includes('v=50')) {
-            window.location.href = window.location.pathname + '?v=50';
+        if (!window.location.search.includes('v=60')) {
+            window.location.href = window.location.pathname + '?v=60';
         }
         if ('serviceWorker' in navigator) {
             navigator.serviceWorker.getRegistrations().then(function(registrations) {
@@ -29,21 +29,21 @@
     </script>
 
     <!-- PWA Meta -->
-    <link rel="manifest" href="manifest.json?v=50">
+    <link rel="manifest" href="manifest.json?v=60">
     <meta name="theme-color" content="#4f46e5">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="ChronoLieux">
 
     <!-- Style -->
-    <link rel="stylesheet" href="styles.css?v=50">
+    <link rel="stylesheet" href="styles.css?v=60">
 
     <!-- Chart.js CDN -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 <body>
 
-    <!-- Header avec Badge de Version v50 -->
+    <!-- Header avec Badge de Version v60 -->
     <header class="app-header">
         <div class="header-container">
             <div class="logo">
@@ -51,7 +51,7 @@
                     <path d="M12 2a8 8 0 0 0-8 8c0 5.25 8 12 8 12s8-6.75 8-12a8 8 0 0 0-8-8z"></path>
                     <circle cx="12" cy="10" r="3"></circle>
                 </svg>
-                <span>ChronoLieux <small style="font-size:0.65rem; background:#4f46e5; color:white; padding:2px 6px; border-radius:10px;">v50</small></span>
+                <span>ChronoLieux <small style="font-size:0.65rem; background:#4f46e5; color:white; padding:2px 6px; border-radius:10px;">v60</small></span>
             </div>
             <div class="header-actions">
                 <button id="btn-sync-drive-header" class="btn btn-primary btn-sm btn-trigger-drive-sync">
@@ -72,7 +72,7 @@
         <!-- Banner Statut de Chargement des Données -->
         <div id="status-notification" class="privacy-badge" style="background:#d1fae5; color:#047857;">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
-            <span id="status-notification-text">✅ Données du compte Google synchronisées avec succès !</span>
+            <span id="status-notification-text">✅ Données de la semaine chargées avec succès !</span>
         </div>
 
         <!-- Section Importation / Synchro Google -->
@@ -145,11 +145,11 @@
                     <div class="filter-group">
                         <label for="period-select">Période</label>
                         <select id="period-select" class="form-control form-control-purple">
-                            <option value="all" selected>Toute la période disponible</option>
-                            <option value="this-week">Cette semaine</option>
+                            <option value="this-week" selected>Cette semaine</option>
                             <option value="last-week">Semaine précédente</option>
                             <option value="this-month">Ce mois</option>
                             <option value="last-month">Mois précédent</option>
+                            <option value="all">Toute la période disponible</option>
                             <option value="custom">Personnalisé</option>
                         </select>
                     </div>
@@ -168,9 +168,9 @@
 
                     <!-- Liste déroulante de proposition des lieux -->
                     <div class="filter-group">
-                        <label for="place-dropdown">Sélectionner un lieu parmi vos trajets :</label>
+                        <label for="place-dropdown">Emplacement :</label>
                         <select id="place-dropdown" class="form-control form-control-purple">
-                            <option value="all" selected>📍 Tous les lieux (Afficher l'ensemble des trajets)</option>
+                            <option value="all" selected>📍 Tous les lieux</option>
                             <!-- Injected dynamically -->
                         </select>
                     </div>
@@ -228,22 +228,21 @@
                 </div>
             </div>
 
-            <!-- Detail Journalier (Card-by-Card style Android Badgeuse_Auto) -->
+            <!-- Tableau Synthétique des Journées (Format DaySummaryCard de Badgeuse_Auto) -->
             <div class="card table-card">
                 <div class="table-header">
-                    <h3>Synthèse des Temps & Détail Journalier</h3>
+                    <h3>Détail journalier (Un cumul par jour)</h3>
                 </div>
 
                 <div class="table-responsive">
                     <table class="data-table" id="places-table">
                         <thead>
                             <tr>
-                                <th class="sortable" data-sort="name">Lieu / Adresse <span class="sort-icon"></span></th>
+                                <th class="sortable" data-sort="dayDate">Jour / Date <span class="sort-icon"></span></th>
+                                <th class="sortable" data-sort="name">Lieu de Travail <span class="sort-icon"></span></th>
                                 <th class="sortable" data-sort="totalTime">Temps Payé <span class="sort-icon"></span></th>
-                                <th class="sortable" data-sort="percentage">% du Temps <span class="sort-icon"></span></th>
-                                <th class="sortable" data-sort="visitCount">Jours / Visites <span class="sort-icon"></span></th>
-                                <th class="sortable" data-sort="avgTime">Moyenne / Jour <span class="sort-icon"></span></th>
-                                <th>Actions</th>
+                                <th class="sortable" data-sort="visitCount">Badgages <span class="sort-icon"></span></th>
+                                <th>Détails Badgages</th>
                             </tr>
                         </thead>
                         <tbody id="places-table-body">
@@ -359,7 +358,7 @@
                         <div class="filter-group" style="grid-column: 1 / -1; margin-top:0.5rem;">
                             <label for="pause-deduct-min">Durée minimale de pause obligatoire (min) :</label>
                             <input type="number" id="pause-deduct-min" class="form-control" value="45" min="0" max="120">
-                            <p class="hint-text">Duit uniquement sur les JOURNÉES COMPLÈTES (isFullDay) et déduit le reliquat après comptabilisation des absences dans la plage déjeuner (quota non doublé).</p>
+                            <p class="hint-text">Déduit uniquement sur les JOURNÉES COMPLÈTES (isFullDay) et déduit le reliquat après comptabilisation des absences dans la plage déjeuner (quota non doublé).</p>
                         </div>
                     </div>
                 </div>
@@ -442,11 +441,11 @@
         </div>
     </div>
 
-    <!-- Modal Détails d'un Lieu (Daily Summary Breakdown matching Android app) -->
+    <!-- Modal Détails des Badgages pour une journée (Day Badges Breakdown) -->
     <div id="details-modal" class="modal-backdrop hidden">
         <div class="modal-content card modal-lg">
             <div class="modal-header">
-                <h2 id="details-place-title">Détails des visites & Décompte</h2>
+                <h2 id="details-place-title">Détails des badgages de la journée</h2>
                 <button id="btn-close-details-modal" class="btn-icon">&times;</button>
             </div>
             <div class="modal-body">
@@ -455,12 +454,10 @@
                     <table class="data-table">
                         <thead>
                             <tr>
-                                <th>Jour / Date</th>
+                                <th>Numéro Badgage</th>
                                 <th>Heure Arrivée</th>
                                 <th>Heure Départ</th>
-                                <th>Brut</th>
-                                <th>Déduction Pause</th>
-                                <th>Net Payé</th>
+                                <th>Durée Brute</th>
                             </tr>
                         </thead>
                         <tbody id="details-visits-body">
@@ -468,10 +465,14 @@
                         </tbody>
                     </table>
                 </div>
+
+                <div id="details-day-summary" style="margin-top:1.25rem; padding:1rem; background:var(--surface-color); border-radius:12px; border:1px solid #e2e8f0;">
+                    <!-- Injected dynamically -->
+                </div>
             </div>
         </div>
     </div>
 
-    <script src="app.js?v=50"></script>
+    <script src="app.js?v=60"></script>
 </body>
 </html>

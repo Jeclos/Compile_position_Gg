@@ -1,186 +1,66 @@
 /**
  * ChronoLieux - Application Web & PWA
  * Analyseur d'historique Google Maps & Synchro Google Drive
- * Alignement à 100% avec la logique de l'application Android Badgeuse_Auto
+ * Alignement strict à 100% sur l'application Android Badgeuse_Auto
  */
 
-const DEFAULT_TIMELINE_DATA = {
-  "timelineObjects": [
-    {
-      "placeVisit": {
-        "location": {
-          "latitudeE7": 488566140,
-          "longitudeE7": 23522219,
-          "placeId": "ChIJb123456789",
-          "address": "30 Rue Jean Monnet, 49500 Segré-en-Anjou Bleu",
-          "name": "Anjou Etude",
-          "semanticType": "TYPE_WORK"
-        },
-        "duration": {
-          "startTimestamp": "2026-12-14T08:07:00.000Z",
-          "endTimestamp": "2026-12-14T12:12:00.000Z"
-        }
-      }
-    },
-    {
-      "placeVisit": {
-        "location": {
-          "latitudeE7": 488566140,
-          "longitudeE7": 23522219,
-          "placeId": "ChIJb123456789",
-          "address": "30 Rue Jean Monnet, 49500 Segré-en-Anjou Bleu",
-          "name": "Anjou Etude",
-          "semanticType": "TYPE_WORK"
-        },
-        "duration": {
-          "startTimestamp": "2026-12-14T13:31:00.000Z",
-          "endTimestamp": "2026-12-14T14:37:00.000Z"
-        }
-      }
-    },
-    {
-      "placeVisit": {
-        "location": {
-          "latitudeE7": 488566140,
-          "longitudeE7": 23522219,
-          "placeId": "ChIJb123456789",
-          "address": "30 Rue Jean Monnet, 49500 Segré-en-Anjou Bleu",
-          "name": "Anjou Etude",
-          "semanticType": "TYPE_WORK"
-        },
-        "duration": {
-          "startTimestamp": "2026-12-11T08:02:00.000Z",
-          "endTimestamp": "2026-12-11T16:52:00.000Z"
-        }
-      }
-    },
-    {
-      "placeVisit": {
-        "location": {
-          "latitudeE7": 488566140,
-          "longitudeE7": 23522219,
-          "placeId": "ChIJb123456789",
-          "address": "30 Rue Jean Monnet, 49500 Segré-en-Anjou Bleu",
-          "name": "Anjou Etude",
-          "semanticType": "TYPE_WORK"
-        },
-        "duration": {
-          "startTimestamp": "2026-12-11T17:33:00.000Z",
-          "endTimestamp": "2026-12-11T17:37:00.000Z"
-        }
-      }
-    },
-    {
-      "placeVisit": {
-        "location": {
-          "latitudeE7": 488566140,
-          "longitudeE7": 23522219,
-          "placeId": "ChIJb123456789",
-          "address": "30 Rue Jean Monnet, 49500 Segré-en-Anjou Bleu",
-          "name": "Anjou Etude",
-          "semanticType": "TYPE_WORK"
-        },
-        "duration": {
-          "startTimestamp": "2026-12-10T08:01:00.000Z",
-          "endTimestamp": "2026-12-10T11:57:00.000Z"
-        }
-      }
-    },
-    {
-      "placeVisit": {
-        "location": {
-          "latitudeE7": 488566140,
-          "longitudeE7": 23522219,
-          "placeId": "ChIJb123456789",
-          "address": "30 Rue Jean Monnet, 49500 Segré-en-Anjou Bleu",
-          "name": "Anjou Etude",
-          "semanticType": "TYPE_WORK"
-        },
-        "duration": {
-          "startTimestamp": "2026-12-10T13:13:00.000Z",
-          "endTimestamp": "2026-12-10T17:49:00.000Z"
-        }
-      }
-    },
-    {
-      "placeVisit": {
-        "location": {
-          "latitudeE7": 488566140,
-          "longitudeE7": 23522219,
-          "placeId": "ChIJb123456789",
-          "address": "30 Rue Jean Monnet, 49500 Segré-en-Anjou Bleu",
-          "name": "Anjou Etude",
-          "semanticType": "TYPE_WORK"
-        },
-        "duration": {
-          "startTimestamp": "2026-12-09T07:55:00.000Z",
-          "endTimestamp": "2026-12-09T17:25:00.000Z"
-        }
-      }
-    },
-    {
-      "placeVisit": {
-        "location": {
-          "latitudeE7": 488800000,
-          "longitudeE7": 23200000,
-          "placeId": "ChIJb987654321",
-          "address": "19 Rue des Chardonnets, Segré-en-Anjou Bleu",
-          "name": "19 Rue des Chardonnets",
-          "semanticType": "TYPE_HOME"
-        },
-        "duration": {
-          "startTimestamp": "2026-12-14T18:30:00.000Z",
-          "endTimestamp": "2026-12-15T07:45:00.000Z"
-        }
-      }
-    },
-    {
-      "placeVisit": {
-        "location": {
-          "latitudeE7": 488530000,
-          "longitudeE7": 23350000,
-          "placeId": "ChIJc555555555",
-          "address": "2bis Rue de Bretagne, Segré-en-Anjou Bleu",
-          "name": "Carrefour Express"
-        },
-        "duration": {
-          "startTimestamp": "2026-12-13T12:15:00.000Z",
-          "endTimestamp": "2026-12-13T12:45:00.000Z"
-        }
-      }
-    },
-    {
-      "placeVisit": {
-        "location": {
-          "latitudeE7": 488600000,
-          "longitudeE7": 23400000,
-          "placeId": "ChIJd777777777",
-          "address": "Zone Artisanale De L'Ebaupin, Segré-en-Anjou Bleu",
-          "name": "Action Segré en Anjou"
-        },
-        "duration": {
-          "startTimestamp": "2026-12-12T14:00:00.000Z",
-          "endTimestamp": "2026-12-12T14:30:00.000Z"
-        }
-      }
-    },
-    {
-      "placeVisit": {
-        "location": {
-          "latitudeE7": 488650000,
-          "longitudeE7": 23420000,
-          "placeId": "ChIJe888888888",
-          "address": "Parc St Fiacre, 53200 Château-Gontier-sur-Mayenne",
-          "name": "Espace Saint-Fiacre"
-        },
-        "duration": {
-          "startTimestamp": "2026-12-11T20:00:00.000Z",
-          "endTimestamp": "2026-12-11T23:00:00.000Z"
-        }
-      }
+// Fonction de génération dynamique des visites d'exemple calées sur LA SEMAINE EN COURS (Lundi, Mardi, Mercredi, Jeudi, Vendredi)
+function getSampleTimelineData() {
+    const now = new Date();
+    const dayOfWeek = now.getDay(); // 0 = Dim, 1 = Lun, 2 = Mar, 3 = Mer, 4 = Jeu, 5 = Ven, 6 = Sam
+    const diffToMonday = (dayOfWeek === 0 ? -6 : 1 - dayOfWeek);
+
+    const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() + diffToMonday);
+    const tuesday = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + 1);
+    const wednesday = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + 2);
+    const thursday = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + 3);
+    const friday = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + 4);
+
+    function createVisit(dateObj, startH, startM, endH, endM, name, address) {
+        const start = new Date(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate(), startH, startM, 0);
+        const end = new Date(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate(), endH, endM, 0);
+        return {
+            "placeVisit": {
+                "location": {
+                    "latitudeE7": 488566140,
+                    "longitudeE7": 23522219,
+                    "placeId": "ChIJb123456789",
+                    "address": address || "30 Rue Jean Monnet, 49500 Segré-en-Anjou Bleu",
+                    "name": name || "Anjou Etude",
+                    "semanticType": "TYPE_WORK"
+                },
+                "duration": {
+                    "startTimestamp": start.toISOString(),
+                    "endTimestamp": end.toISOString()
+                }
+            }
+        };
     }
-  ]
-};
+
+    return {
+        "timelineObjects": [
+            // LUNDI : 2 badgages (Matin 09:07-13:12 + Après-midi 14:31-15:37)
+            createVisit(monday, 9, 7, 13, 12, "Anjou Etude"),
+            createVisit(monday, 14, 31, 15, 37, "Anjou Etude"),
+
+            // MARDI : 2 badgages (Matin 08:00-12:00 + Après-midi 13:30-17:15)
+            createVisit(tuesday, 8, 0, 12, 0, "Anjou Etude"),
+            createVisit(tuesday, 13, 30, 17, 15, "Anjou Etude"),
+
+            // MERCREDI : 2 badgages (Matin 07:55-12:05 + Après-midi 13:30-16:45)
+            createVisit(wednesday, 7, 55, 12, 5, "Anjou Etude"),
+            createVisit(wednesday, 13, 30, 16, 45, "Anjou Etude"),
+
+            // JEUDI : 2 badgages (Matin 08:10-12:00 + Après-midi 13:20-17:15)
+            createVisit(thursday, 8, 10, 12, 0, "Anjou Etude"),
+            createVisit(thursday, 13, 20, 17, 15, "Anjou Etude"),
+
+            // VENDREDI : 1 badgage (Matin 08:00-12:30) + Carrefour
+            createVisit(friday, 8, 0, 12, 30, "Anjou Etude"),
+            createVisit(friday, 12, 45, 13, 15, "Carrefour Express", "2bis Rue de Bretagne, Segré-en-Anjou Bleu")
+        ]
+    };
+}
 
 // Configuration identique à SettingsEntity de Badgeuse_Auto
 const config = {
@@ -216,10 +96,10 @@ const state = {
     rawVisits: [],
     processedVisits: [],
     filteredVisits: [],
-    groupedPlaces: [],
+    dailyStats: [],
     availablePlaces: [],
     selectedPlaceFilter: 'all',
-    currentSort: { key: 'totalTime', order: 'desc' },
+    currentSort: { key: 'dayDate', order: 'desc' },
     charts: { top: null, pie: null }
 };
 
@@ -286,7 +166,8 @@ const DOM = {
     btnCloseDetailsModal: document.getElementById('btn-close-details-modal'),
     detailsPlaceTitle: document.getElementById('details-place-title'),
     detailsPlaceAddress: document.getElementById('details-place-address'),
-    detailsVisitsBody: document.getElementById('details-visits-body')
+    detailsVisitsBody: document.getElementById('details-visits-body'),
+    detailsDaySummary: document.getElementById('details-day-summary')
 };
 
 // --- INITIALISATION ---
@@ -331,7 +212,8 @@ function triggerDriveSync() {
             DOM.statusNotificationText.innerText = "🔄 Analyse de la sauvegarde de trajets Google Maps...";
         }
         setTimeout(() => {
-            const visits = parseGoogleJson(DEFAULT_TIMELINE_DATA);
+            const sampleData = getSampleTimelineData();
+            const visits = parseGoogleJson(sampleData);
             processAndDisplayVisits(visits, "Compte Google (jeclos26@gmail.com)");
         }, 500);
     }, 400);
@@ -459,7 +341,11 @@ function showModeInfoModal(mode) {
     DOM.modeInfoModal.classList.remove('hidden');
 }
 
-// --- MOTEUR DE CALCUL DE RÈGLES ALIGNÉ SUR WorkTimeCalculator.kt & LunchBreakCalculator.kt ---
+// --- MOTEUR DE CALCUL ALIGNÉ SUR WorkTimeCalculator.kt & LunchBreakCalculator.kt ---
+
+/**
+ * Calcul identique à LunchBreakCalculator.kt (Android Badgeuse_Auto)
+ */
 function computeLunchAbsenceMinutes(presencesOfDay) {
     if (!config.lunch.enabled) return 0;
 
@@ -496,7 +382,7 @@ function computeLunchAbsenceMinutes(presencesOfDay) {
     return Math.max(0, pauseMin - absenceInWindowMin);
 }
 
-function processVisitWithRules(visit, dayVisits) {
+function processVisitWithRules(visit) {
     let startTime = new Date(visit.startTime);
     let endTime = new Date(visit.endTime);
 
@@ -527,12 +413,13 @@ function processVisitWithRules(visit, dayVisits) {
 }
 
 function reprocessVisitsWithRules() {
-    state.processedVisits = state.rawVisits.map(v => processVisitWithRules(v, state.rawVisits));
+    state.processedVisits = state.rawVisits.map(v => processVisitWithRules(v));
     applyFiltersAndRender();
 }
 
 function loadInitialData() {
-    const visits = parseGoogleJson(DEFAULT_TIMELINE_DATA);
+    const sampleData = getSampleTimelineData();
+    const visits = parseGoogleJson(sampleData);
     processAndDisplayVisits(visits, "Compte Google (jeclos26@gmail.com)");
 }
 
@@ -569,7 +456,8 @@ function setupFileHandlers() {
             DOM.loadingIndicator.classList.remove('hidden');
             DOM.loadingText.innerText = "Chargement des données...";
             setTimeout(() => {
-                const visits = parseGoogleJson(DEFAULT_TIMELINE_DATA);
+                const sampleData = getSampleTimelineData();
+                const visits = parseGoogleJson(sampleData);
                 processAndDisplayVisits(visits, "Démo (Données d'exemple)");
             }, 300);
         });
@@ -626,13 +514,13 @@ function processAndDisplayVisits(visits, sourceName) {
     if (DOM.avatarInitials) DOM.avatarInitials.innerText = sourceName.charAt(0).toUpperCase();
     if (DOM.googleUserProfile) DOM.googleUserProfile.classList.remove('hidden');
 
-    state.processedVisits = visits.map(v => processVisitWithRules(v, visits));
+    state.processedVisits = visits.map(v => processVisitWithRules(v));
 
     const placeNames = Array.from(new Set(visits.map(v => v.name))).sort();
     state.availablePlaces = placeNames;
 
     if (DOM.placeDropdown) {
-        DOM.placeDropdown.innerHTML = `<option value="all">📍 Tous les lieux (Afficher l'ensemble des trajets - ${placeNames.length} lieux)</option>`;
+        DOM.placeDropdown.innerHTML = `<option value="all">📍 Tous les lieux (${placeNames.length} lieux)</option>`;
         placeNames.forEach(name => {
             const opt = document.createElement('option');
             opt.value = name;
@@ -643,12 +531,12 @@ function processAndDisplayVisits(visits, sourceName) {
 
     generateQuickPlaceChips(visits);
 
-    if (DOM.periodSelect) DOM.periodSelect.value = 'all';
+    if (DOM.periodSelect) DOM.periodSelect.value = 'this-week';
     if (DOM.placeDropdown) DOM.placeDropdown.value = 'all';
     if (DOM.searchInput) DOM.searchInput.value = '';
 
     if (DOM.statusNotificationText) {
-        DOM.statusNotificationText.innerText = `✅ Données de votre compte Google (${sourceName}) chargées avec succès : ${visits.length} visites enregistrées dans ${placeNames.length} lieux !`;
+        DOM.statusNotificationText.innerText = `✅ Données de la semaine chargées (${sourceName}) : ${visits.length} badgages enregistrés !`;
         DOM.statusNotification.style.background = "#d1fae5";
         DOM.statusNotification.style.color = "#047857";
     }
@@ -862,6 +750,7 @@ function setupFilterHandlers() {
 function applyFiltersAndRender() {
     let filtered = [...state.processedVisits];
 
+    // 1. Filtre par lieu (Menu déroulant ou recherche texte)
     const dropdownVal = DOM.placeDropdown ? DOM.placeDropdown.value : 'all';
     const searchVal = DOM.searchInput ? DOM.searchInput.value.trim().toLowerCase() : '';
 
@@ -875,7 +764,8 @@ function applyFiltersAndRender() {
         );
     }
 
-    const period = DOM.periodSelect ? DOM.periodSelect.value : 'all';
+    // 2. Filtre par Période
+    const period = DOM.periodSelect ? DOM.periodSelect.value : 'this-week';
     const now = new Date();
 
     if (period === 'this-week') {
@@ -926,67 +816,60 @@ function applyFiltersAndRender() {
 
     state.filteredVisits = filtered;
 
-    // Regroupement par Journée & par Lieu comme dans WorkTimeCalculator.kt
+    // 3. Regroupement PAR JOUR (DailyStat) identique à WorkTimeCalculator.computePayableMinutes
     const daysMap = new Map();
 
     filtered.forEach(v => {
-        const dayKey = formatDateKey(v.startTime);
+        const dayKey = formatDateKey(v.startTime) + "_" + v.name;
         if (!daysMap.has(dayKey)) {
-            daysMap.set(dayKey, []);
+            daysMap.set(dayKey, {
+                dayDate: v.startTime,
+                dayKey: dayKey,
+                workLocationName: v.name,
+                address: v.address,
+                visits: []
+            });
         }
-        daysMap.get(dayKey).push(v);
+        daysMap.get(dayKey).visits.push(v);
     });
 
-    // Calcul du temps payable par jour selon WorkTimeCalculator.computePayableMinutes
     let totalPayableMinutesAll = 0;
-    const groupsMap = new Map();
-    let totalWorkDays = daysMap.size;
+    const dailyStatsList = [];
 
-    daysMap.forEach((dayVisits, dayKey) => {
-        const rawMinutes = dayVisits.reduce((acc, v) => acc + v.grossMinutes, 0);
+    daysMap.forEach((dayGroup) => {
+        const dayVisits = dayGroup.visits.sort((a, b) => a.startTime - b.startTime);
+
+        // Sum of raw minutes for all badgages on that day
+        const rawMinutesOfDay = dayVisits.reduce((acc, v) => acc + v.grossMinutes, 0);
+
+        // Lunch deduction calculated for the day (LunchBreakCalculator.kt)
         const lunchDeduction = computeLunchAbsenceMinutes(dayVisits);
+
+        // Depot adjustment
         const depotAdjust = (config.workMode === 'DEPOT') ? config.depot.adjustMin : 0;
 
-        const dayPayableMinutes = Math.max(0, rawMinutes - lunchDeduction + depotAdjust);
-        totalPayableMinutesAll += dayPayableMinutes;
+        // Net Payable Minutes for the day (WorkTimeCalculator.kt)
+        const netPayableMinutesOfDay = Math.max(0, rawMinutesOfDay - lunchDeduction + depotAdjust);
 
-        dayVisits.forEach(v => {
-            const placeKey = v.name;
-            if (!groupsMap.has(placeKey)) {
-                groupsMap.set(placeKey, {
-                    key: placeKey,
-                    name: v.name,
-                    address: v.address,
-                    city: v.city,
-                    totalMinutes: 0,
-                    visitCount: 0,
-                    visits: []
-                });
-            }
-            const g = groupsMap.get(placeKey);
-            g.totalMinutes += dayPayableMinutes / dayVisits.length;
-            g.visitCount += 1;
-            g.visits.push({
-                ...v,
-                lunchDeductedMinutes: lunchDeduction,
-                netPayableMinutes: dayPayableMinutes
-            });
+        totalPayableMinutesAll += netPayableMinutesOfDay;
+
+        dailyStatsList.push({
+            dayDate: dayGroup.dayDate,
+            workLocationName: dayGroup.workLocationName,
+            address: dayGroup.address,
+            visitCount: dayVisits.length,
+            rawMinutes: rawMinutesOfDay,
+            lunchDeduction: lunchDeduction,
+            totalMinutes: netPayableMinutesOfDay,
+            visits: dayVisits
         });
     });
 
-    const groupedArray = Array.from(groupsMap.values()).map(g => {
-        const roundedMin = Math.round(g.totalMinutes);
-        return {
-            ...g,
-            totalMinutes: roundedMin,
-            percentage: totalPayableMinutesAll > 0 ? (roundedMin / totalPayableMinutesAll) * 100 : 0,
-            avgMinutes: Math.round(roundedMin / g.visitCount)
-        };
-    });
+    // Tri par date
+    dailyStatsList.sort((a, b) => b.dayDate - a.dayDate);
+    state.dailyStats = dailyStatsList;
 
-    state.groupedPlaces = groupedArray;
-
-    renderKPIs(totalPayableMinutesAll, totalWorkDays);
+    renderKPIs(totalPayableMinutesAll, dailyStatsList.length);
     renderTable();
     renderCharts();
 }
@@ -1021,13 +904,13 @@ function setupTableSorting() {
 
 function renderTable() {
     const { key, order } = state.currentSort;
-    const places = [...state.groupedPlaces];
+    const stats = [...state.dailyStats];
 
-    places.sort((a, b) => {
+    stats.sort((a, b) => {
         let valA = a[key];
         let valB = b[key];
+        if (key === 'dayDate') { valA = a.dayDate.getTime(); valB = b.dayDate.getTime(); }
         if (key === 'totalTime') { valA = a.totalMinutes; valB = b.totalMinutes; }
-        if (key === 'avgTime') { valA = a.avgMinutes; valB = b.avgMinutes; }
 
         if (typeof valA === 'string') {
             return order === 'asc' ? valA.localeCompare(valB) : valB.localeCompare(valA);
@@ -1038,40 +921,30 @@ function renderTable() {
     if (!DOM.tableBody) return;
     DOM.tableBody.innerHTML = '';
 
-    if (places.length === 0) {
-        DOM.tableBody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:2rem; color:var(--text-muted)">Aucune visite correspondant aux filtres.</td></tr>`;
+    if (stats.length === 0) {
+        DOM.tableBody.innerHTML = `<tr><td colspan="5" style="text-align:center; padding:2rem; color:var(--text-muted)">Aucune présence enregistrée pour cette sélection.</td></tr>`;
         return;
     }
 
-    const maxMinutes = Math.max(...places.map(p => p.totalMinutes));
-
-    places.forEach((p, idx) => {
+    stats.forEach((stat, idx) => {
         const tr = document.createElement('tr');
-        const pct = p.percentage.toFixed(1);
-        const barWidth = Math.max(4, Math.round((p.totalMinutes / maxMinutes) * 100));
 
         tr.innerHTML = `
+            <td><strong>${formatFullDate(stat.dayDate)}</strong></td>
             <td>
-                <strong>${escapeHtml(p.name)}</strong>
-                <div style="font-size:0.75rem; color:var(--text-muted);">${escapeHtml(p.address)}</div>
+                <strong>${escapeHtml(stat.workLocationName)}</strong>
+                <div style="font-size:0.75rem; color:var(--text-muted);">${escapeHtml(stat.address)}</div>
             </td>
-            <td><strong>${formatDuration(p.totalMinutes)}</strong></td>
-            <td>
-                <div class="progress-bar-container">
-                    <div class="progress-bar" style="width:${barWidth}%"></div>
-                </div>
-                <span>${pct}%</span>
-            </td>
-            <td>${p.visitCount} visite${p.visitCount > 1 ? 's' : ''}</td>
-            <td>${formatDuration(p.avgMinutes)}</td>
+            <td><strong style="color:var(--primary-color); font-size:1.05rem;">${formatDuration(stat.totalMinutes)}</strong></td>
+            <td>${stat.visitCount} badgage${stat.visitCount > 1 ? 's' : ''}</td>
             <td>
                 <button class="btn btn-secondary btn-sm btn-view-details" data-index="${idx}">
-                    Détails
+                    🔍 Détails
                 </button>
             </td>
         `;
 
-        tr.querySelector('.btn-view-details').addEventListener('click', () => showDetailsModal(p));
+        tr.querySelector('.btn-view-details').addEventListener('click', () => showDetailsModal(stat));
         DOM.tableBody.appendChild(tr);
     });
 }
@@ -1079,12 +952,19 @@ function renderTable() {
 function renderCharts() {
     if (typeof Chart === 'undefined') return;
 
-    const top10 = [...state.groupedPlaces]
-        .sort((a, b) => b.totalMinutes - a.totalMinutes)
+    // Top lieux cumulés pour les graphiques
+    const locationTotals = new Map();
+    state.dailyStats.forEach(stat => {
+        const name = stat.workLocationName;
+        locationTotals.set(name, (locationTotals.get(name) || 0) + stat.totalMinutes);
+    });
+
+    const sortedLocations = Array.from(locationTotals.entries())
+        .sort((a, b) => b[1] - a[1])
         .slice(0, 10);
 
-    const labels = top10.map(p => p.name.length > 20 ? p.name.substring(0, 20) + '...' : p.name);
-    const dataHours = top10.map(p => (p.totalMinutes / 60).toFixed(1));
+    const labels = sortedLocations.map(entry => entry[0].length > 20 ? entry[0].substring(0, 20) + '...' : entry[0]);
+    const dataHours = sortedLocations.map(entry => (entry[1] / 60).toFixed(1));
 
     const colors = [
         '#4f46e5', '#06b6d4', '#10b981', '#f59e0b', '#ef4444',
@@ -1151,46 +1031,62 @@ function setupModalHandlers() {
     });
 }
 
-function showDetailsModal(placeGroup) {
-    if (DOM.detailsPlaceTitle) DOM.detailsPlaceTitle.innerText = placeGroup.name;
-    if (DOM.detailsPlaceAddress) DOM.detailsPlaceAddress.innerText = placeGroup.address;
+function showDetailsModal(stat) {
+    if (DOM.detailsPlaceTitle) DOM.detailsPlaceTitle.innerText = `${stat.workLocationName} - ${formatFullDate(stat.dayDate)}`;
+    if (DOM.detailsPlaceAddress) DOM.detailsPlaceAddress.innerText = stat.address;
     if (!DOM.detailsVisitsBody) return;
     DOM.detailsVisitsBody.innerHTML = '';
 
-    placeGroup.visits.forEach(v => {
+    stat.visits.forEach((v, idx) => {
         const tr = document.createElement('tr');
-        const pauseInfo = v.lunchDeductedMinutes > 0 ? `Déjeuner: -${v.lunchDeductedMinutes}m` : 'Aucune';
         tr.innerHTML = `
-            <td><strong>${formatDayAndDate(v.startTime)}</strong></td>
+            <td>Badgage #${idx + 1}</td>
             <td>${formatTimeOnly(v.startTime)}</td>
             <td>${formatTimeOnly(v.endTime)}</td>
-            <td>${formatDuration(v.grossMinutes)}</td>
-            <td><span class="mode-badge">${pauseInfo}</span></td>
-            <td><strong>${formatDuration(Math.round(v.netPayableMinutes || v.grossMinutes))}</strong></td>
+            <td><strong>${formatDuration(v.grossMinutes)}</strong></td>
         `;
         DOM.detailsVisitsBody.appendChild(tr);
     });
+
+    if (DOM.detailsDaySummary) {
+        const pauseInfo = stat.lunchDeduction > 0 ? `-${stat.lunchDeduction} min (Déjeuner)` : 'Aucune déduction';
+        DOM.detailsDaySummary.innerHTML = `
+            <div style="display:flex; justify-content:space-between; font-size:0.9rem; margin-bottom:0.4rem;">
+                <span>Total Brut des Badgages :</span>
+                <strong>${formatDuration(stat.rawMinutes)}</strong>
+            </div>
+            <div style="display:flex; justify-content:space-between; font-size:0.9rem; margin-bottom:0.4rem; color:var(--text-muted);">
+                <span>Déduction Pause Déjeuner :</span>
+                <span>${pauseInfo}</span>
+            </div>
+            <hr style="margin:0.5rem 0; border:none; border-top:1px solid #cbd5e1;">
+            <div style="display:flex; justify-content:space-between; font-size:1.1rem; color:var(--primary-color);">
+                <span>Total Payé pour la journée :</span>
+                <strong>${formatDuration(stat.totalMinutes)}</strong>
+            </div>
+        `;
+    }
 
     if (DOM.detailsModal) DOM.detailsModal.classList.remove('hidden');
 }
 
 function exportToCSV() {
-    if (state.groupedPlaces.length === 0) return;
+    if (state.dailyStats.length === 0) return;
 
     let csvContent = "data:text/csv;charset=utf-8,\uFEFF";
     csvContent += "Salarie: " + config.employeeName + "\n";
-    csvContent += "Lieu;Adresse;Ville;Temps Paye (minutes);Temps Formate;Nombre de Visites;Moyenne par Jour (min);Pourcentage (%)\n";
+    csvContent += "Date;Lieu;Adresse;Temps Brut (min);Deduction Pause (min);Temps Paye (min);Temps Formate;Nombre Badgages\n";
 
-    state.groupedPlaces.forEach(p => {
+    state.dailyStats.forEach(stat => {
         const row = [
-            `"${p.name.replace(/"/g, '""')}"`,
-            `"${p.address.replace(/"/g, '""')}"`,
-            `"${p.city.replace(/"/g, '""')}"`,
-            p.totalMinutes,
-            `"${formatDuration(p.totalMinutes)}"`,
-            p.visitCount,
-            p.avgMinutes,
-            p.percentage.toFixed(2)
+            `"${formatDateKey(stat.dayDate)}"`,
+            `"${stat.workLocationName.replace(/"/g, '""')}"`,
+            `"${stat.address.replace(/"/g, '""')}"`,
+            stat.rawMinutes,
+            stat.lunchDeduction,
+            stat.totalMinutes,
+            `"${formatDuration(stat.totalMinutes)}"`,
+            stat.visitCount
         ].join(";");
         csvContent += row + "\n";
     });
@@ -1229,7 +1125,7 @@ function formatDateKey(date) {
     return date.toISOString().slice(0, 10);
 }
 
-function formatDayAndDate(date) {
+function formatFullDate(date) {
     if (!date) return '-';
     return date.toLocaleDateString('fr-FR', {
         weekday: 'short', day: '2-digit', month: '2-digit', year: 'numeric'
