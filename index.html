@@ -6,13 +6,13 @@
     <meta http-equiv="cache-control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
-    <title>ChronoLieux v40 - Analyse de vos temps de présence Google Maps</title>
+    <title>ChronoLieux v50 - Analyse de vos temps de présence Google Maps</title>
     <meta name="description" content="Calculez et analysez le temps passé dans vos différents lieux à partir de votre historique de positions Google Maps.">
 
-    <!-- Redirection forcée de rafraîchissement PWA v40 -->
+    <!-- Redirection forcée de rafraîchissement PWA v50 -->
     <script>
-        if (!window.location.search.includes('v=40')) {
-            window.location.href = window.location.pathname + '?v=40';
+        if (!window.location.search.includes('v=50')) {
+            window.location.href = window.location.pathname + '?v=50';
         }
         if ('serviceWorker' in navigator) {
             navigator.serviceWorker.getRegistrations().then(function(registrations) {
@@ -29,21 +29,21 @@
     </script>
 
     <!-- PWA Meta -->
-    <link rel="manifest" href="manifest.json?v=40">
+    <link rel="manifest" href="manifest.json?v=50">
     <meta name="theme-color" content="#4f46e5">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="ChronoLieux">
 
     <!-- Style -->
-    <link rel="stylesheet" href="styles.css?v=40">
+    <link rel="stylesheet" href="styles.css?v=50">
 
     <!-- Chart.js CDN -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 <body>
 
-    <!-- Header avec Badge de Version v40 -->
+    <!-- Header avec Badge de Version v50 -->
     <header class="app-header">
         <div class="header-container">
             <div class="logo">
@@ -51,7 +51,7 @@
                     <path d="M12 2a8 8 0 0 0-8 8c0 5.25 8 12 8 12s8-6.75 8-12a8 8 0 0 0-8-8z"></path>
                     <circle cx="12" cy="10" r="3"></circle>
                 </svg>
-                <span>ChronoLieux <small style="font-size:0.65rem; background:#4f46e5; color:white; padding:2px 6px; border-radius:10px;">v40</small></span>
+                <span>ChronoLieux <small style="font-size:0.65rem; background:#4f46e5; color:white; padding:2px 6px; border-radius:10px;">v50</small></span>
             </div>
             <div class="header-actions">
                 <button id="btn-sync-drive-header" class="btn btn-primary btn-sm btn-trigger-drive-sync">
@@ -75,10 +75,9 @@
             <span id="status-notification-text">✅ Données du compte Google synchronisées avec succès !</span>
         </div>
 
-        <!-- Carte de Synchronisation Compte Google & Importation (Mise en avant) -->
+        <!-- Section Importation / Synchro Google -->
         <section id="import-section" class="card import-card highlight-import">
 
-            <!-- OPTION 1 : RECUPERATION AUTOMATIQUE COMPTE GOOGLE -->
             <div class="google-sync-box" style="margin-bottom:1.5rem; text-align:center;">
                 <h2>☁️ Récupération Automatique via Compte Google</h2>
                 <p style="color:var(--text-muted); font-size:0.9rem; margin-bottom:1rem;">
@@ -92,7 +91,6 @@
 
             <div class="divider"><span>OU charger un fichier local</span></div>
 
-            <!-- OPTION 2 : OPTION FICHIER LOCAL -->
             <div class="file-btn-wrapper" style="margin-top:1rem;">
                 <label for="file-input" class="btn btn-secondary btn-block">
                     📂 Parcourir un fichier local Timeline.json
@@ -112,10 +110,10 @@
             </div>
         </section>
 
-        <!-- Dashboard d'Analyse -->
+        <!-- Dashboard d'Analyse (Identique à l'application Android Badgeuse_Auto) -->
         <section id="dashboard-section" class="dashboard-section">
 
-            <!-- KPI Metric Cards inspirées de votre application Android -->
+            <!-- KPI Metric Cards identiques à votre application Android Badgeuse_Auto -->
             <div class="kpi-purple-grid">
                 <div class="kpi-purple-card">
                     <span class="kpi-purple-title">Temps total</span>
@@ -127,7 +125,7 @@
                 </div>
             </div>
 
-            <!-- Controls & Filtres (Période & Emplacement avec Liste déroulante + Recherche) -->
+            <!-- Controls & Filtres -->
             <div class="card controls-card purple-card-bg">
                 <div class="controls-header">
                     <h3>Statistiques & Présence</h3>
@@ -156,7 +154,7 @@
                         </select>
                     </div>
 
-                    <!-- Dates personnalisées si l'option Personnalisé est choisie -->
+                    <!-- Dates personnalisées -->
                     <div id="custom-date-container" class="filter-group custom-dates hidden">
                         <div>
                             <label for="start-date">Du :</label>
@@ -168,7 +166,7 @@
                         </div>
                     </div>
 
-                    <!-- Liste déroulante de proposition des lieux trouvés -->
+                    <!-- Liste déroulante de proposition des lieux -->
                     <div class="filter-group">
                         <label for="place-dropdown">Sélectionner un lieu parmi vos trajets :</label>
                         <select id="place-dropdown" class="form-control form-control-purple">
@@ -177,7 +175,7 @@
                         </select>
                     </div>
 
-                    <!-- Recherche libre / Filtre rapide -->
+                    <!-- Recherche libre -->
                     <div class="filter-group filter-search-large">
                         <label for="search-input">Recherche par mot-clé (Nom ou Adresse) :</label>
                         <div class="search-wrapper">
@@ -230,10 +228,10 @@
                 </div>
             </div>
 
-            <!-- Tableau Synthétique des Lieux -->
+            <!-- Detail Journalier (Card-by-Card style Android Badgeuse_Auto) -->
             <div class="card table-card">
                 <div class="table-header">
-                    <h3>Synthèse des Temps par Lieu</h3>
+                    <h3>Synthèse des Temps & Détail Journalier</h3>
                 </div>
 
                 <div class="table-responsive">
@@ -241,10 +239,10 @@
                         <thead>
                             <tr>
                                 <th class="sortable" data-sort="name">Lieu / Adresse <span class="sort-icon"></span></th>
-                                <th class="sortable" data-sort="totalTime">Temps Total <span class="sort-icon"></span></th>
+                                <th class="sortable" data-sort="totalTime">Temps Payé <span class="sort-icon"></span></th>
                                 <th class="sortable" data-sort="percentage">% du Temps <span class="sort-icon"></span></th>
-                                <th class="sortable" data-sort="visitCount">Visites <span class="sort-icon"></span></th>
-                                <th class="sortable" data-sort="avgTime">Moyenne / Visite <span class="sort-icon"></span></th>
+                                <th class="sortable" data-sort="visitCount">Jours / Visites <span class="sort-icon"></span></th>
+                                <th class="sortable" data-sort="avgTime">Moyenne / Jour <span class="sort-icon"></span></th>
                                 <th>Actions</th>
                             </tr>
                         </thead>
@@ -259,50 +257,78 @@
 
     </main>
 
-    <!-- Modal Configuration -->
+    <!-- Modal Configuration complète matching Badgeuse_Auto -->
     <div id="config-modal" class="modal-backdrop hidden">
         <div class="modal-content card modal-lg">
             <div class="modal-header">
-                <h2>⚙️ Configuration & Règles de Calcul</h2>
+                <h2>⚙️ Configuration & Règles de Calcul (Badgeuse Auto)</h2>
                 <button id="btn-close-config-modal" class="btn-icon">&times;</button>
             </div>
             <div class="modal-body">
 
                 <!-- 1. Mode de Sélection du Temps de Travail -->
                 <div class="config-section card">
-                    <h3>🏢 Mode de calcul du temps de travail</h3>
+                    <h3>🏢 Mode de calcul du temps de travail (BadgeMode)</h3>
                     <div class="mode-selector-grid">
                         <label class="mode-option">
                             <input type="radio" name="work-mode" value="OFFICE" checked>
                             <span class="mode-card">
                                 <strong>Mode OFFICE (Multi-lieux)</strong>
-                                <span class="mode-desc">Chaque lieu est calculé indépendamment avec entrées/sorties automatiques.</span>
+                                <span class="mode-desc">Entrées / Sorties automatiques sur chaque lieu de travail.</span>
                                 <button type="button" class="btn-info-mode" data-mode="OFFICE">ℹ️ En savoir plus</button>
                             </span>
                         </label>
                         <label class="mode-option">
                             <input type="radio" name="work-mode" value="DEPOT">
                             <span class="mode-card">
-                                <strong>Mode DEPOT (Chantier / Journée unique)</strong>
-                                <span class="mode-desc">Entrée = 1ère arrivée. Sortie = 1ère sortie après l'heure minimale.</span>
+                                <strong>Mode DEPOT (Dépôt / Chantier)</strong>
+                                <span class="mode-desc">Plage horaire dépôt avec ajustement quotidien.</span>
                                 <button type="button" class="btn-info-mode" data-mode="DEPOT">ℹ️ En savoir plus</button>
                             </span>
                         </label>
                         <label class="mode-option">
                             <input type="radio" name="work-mode" value="HOME_TRAVEL">
                             <span class="mode-card">
-                                <strong>Mode HOME_TRAVEL (Départ domicile)</strong>
-                                <span class="mode-desc">Journée calculée entre le départ du domicile et le retour au domicile.</span>
+                                <strong>Mode HOME_TRAVEL (Départ Domicile)</strong>
+                                <span class="mode-desc">Comptabilise le temps de trajet depuis et vers le domicile.</span>
                                 <button type="button" class="btn-info-mode" data-mode="HOME_TRAVEL">ℹ️ En savoir plus</button>
                             </span>
                         </label>
                     </div>
                 </div>
 
-                <!-- 2. Pause Déjeuner -->
+                <!-- 2. Paramètres Dépôt (si mode DEPOT) -->
+                <div class="config-section card">
+                    <h3>🏬 Horaires Dépôt (Mode DEPOT)</h3>
+                    <div class="pause-settings-grid">
+                        <div class="filter-group">
+                            <label for="depot-start-h">Arrivée Dépôt (h)</label>
+                            <input type="number" id="depot-start-h" class="form-control" value="7" min="0" max="23">
+                        </div>
+                        <div class="filter-group">
+                            <label for="depot-start-m">Arrivée Dépôt (min)</label>
+                            <input type="number" id="depot-start-m" class="form-control" value="30" min="0" max="59">
+                        </div>
+                        <div class="filter-group">
+                            <label for="depot-end-h">Départ Dépôt (h)</label>
+                            <input type="number" id="depot-end-h" class="form-control" value="17" min="0" max="23">
+                        </div>
+                        <div class="filter-group">
+                            <label for="depot-end-m">Départ Dépôt (min)</label>
+                            <input type="number" id="depot-end-m" class="form-control" value="0" min="0" max="59">
+                        </div>
+                        <div class="filter-group" style="grid-column: 1 / -1;">
+                            <label for="depot-adjust-min">Ajustement quotidien Dépôt (min) :</label>
+                            <input type="number" id="depot-adjust-min" class="form-control" value="0" min="-120" max="120">
+                            <p class="hint-text">Ajustement forfaitaire de minutes ajouté/retiré par journée de dépôt (depotDailyAdjustMin).</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. Pause Déjeuner (LunchBreakCalculator) -->
                 <div class="config-section card">
                     <div class="config-section-header">
-                        <h3>🍽️ Pause déjeuner</h3>
+                        <h3>🍽️ Pause Déjeuner (LunchBreakCalculator)</h3>
                         <label class="toggle-switch">
                             <input type="checkbox" id="pause-active-toggle" checked>
                             <span class="slider round"></span>
@@ -311,57 +337,56 @@
 
                     <div id="pause-settings-body" class="pause-settings-grid">
                         <p class="text-muted" style="font-size:0.85rem; grid-column: 1 / -1;">
-                            Plage horaire théorique :
+                            Plage horaire déjeuner :
                         </p>
                         <div class="filter-group">
-                            <label for="pause-start-h">Début (h)</label>
+                            <label for="pause-start-h">Début Plage (h)</label>
                             <input type="number" id="pause-start-h" class="form-control" value="12" min="0" max="23">
                         </div>
                         <div class="filter-group">
-                            <label for="pause-start-m">Début (min)</label>
+                            <label for="pause-start-m">Début Plage (min)</label>
                             <input type="number" id="pause-start-m" class="form-control" value="0" min="0" max="59">
                         </div>
                         <div class="filter-group">
-                            <label for="pause-end-h">Fin (h)</label>
+                            <label for="pause-end-h">Fin Plage (h)</label>
                             <input type="number" id="pause-end-h" class="form-control" value="14" min="0" max="23">
                         </div>
                         <div class="filter-group">
-                            <label for="pause-end-m">Fin (min)</label>
+                            <label for="pause-end-m">Fin Plage (min)</label>
                             <input type="number" id="pause-end-m" class="form-control" value="0" min="0" max="59">
                         </div>
 
                         <div class="filter-group" style="grid-column: 1 / -1; margin-top:0.5rem;">
-                            <label for="pause-deduct-min">Temps de pause à retirer (min) :</label>
+                            <label for="pause-deduct-min">Durée minimale de pause obligatoire (min) :</label>
                             <input type="number" id="pause-deduct-min" class="form-control" value="45" min="0" max="120">
-                            <p class="hint-text">Cette durée est automatiquement déduite. Si vous quittez le lieu pendant la plage horaire, le temps d'absence compte dans la pause (sans cumul en double).</p>
+                            <p class="hint-text">Duit uniquement sur les JOURNÉES COMPLÈTES (isFullDay) et déduit le reliquat après comptabilisation des absences dans la plage déjeuner (quota non doublé).</p>
                         </div>
                     </div>
                 </div>
 
-                <!-- 3. Décalages d'Entrée et de Sortie -->
+                <!-- 4. Temps de Trajet Domicile (HomeTravel) -->
                 <div class="config-section card">
-                    <h3>⏱️ Décalages d'entrée & de sortie</h3>
+                    <h3>🚗 Temps de Trajet Domicile (HomeTravel)</h3>
+                    <div class="filter-group">
+                        <label for="travel-time-min">Temps de trajet forfaitaire Domicile (min) :</label>
+                        <input type="number" id="travel-time-min" class="form-control" value="15" min="0" max="120">
+                        <p class="hint-text">Déduit automatiquement au départ du domicile et à l'arrivée au domicile.</p>
+                    </div>
+                </div>
+
+                <!-- 5. Heures Supplémentaires & Objectif Quotidien -->
+                <div class="config-section card">
+                    <h3>📊 Heures Supplémentaires & Contrat Quotidien</h3>
                     <div class="offsets-grid">
                         <div class="filter-group">
-                            <label for="offset-entry-min">Décalage à l'entrée (min) :</label>
-                            <input type="number" id="offset-entry-min" class="form-control" value="0" min="0" max="60">
-                            <p class="hint-text">Délai d'attente après l'arrivée avant de démarrer le comptage.</p>
+                            <label for="daily-work-hours">Objectif quotidien (heures/jour) :</label>
+                            <input type="number" id="daily-work-hours" class="form-control" value="7.0" step="0.5" min="0" max="12">
+                            <p class="hint-text">Base de calcul des heures sup. quotidiennes et hebdomadaires (ex: 7.0h = 35h/semaine).</p>
                         </div>
                         <div class="filter-group">
-                            <label for="offset-exit-min">Décalage à la sortie (min) :</label>
-                            <input type="number" id="offset-exit-min" class="form-control" value="0" min="0" max="60">
-                            <p class="hint-text">Temps retiré avant le départ effectif du lieu.</p>
+                            <label for="employee-name">Nom Salarié (pour exports) :</label>
+                            <input type="text" id="employee-name" class="form-control" value="Jérôme">
                         </div>
-                    </div>
-                </div>
-
-                <!-- 4. Heures Supplémentaires & Objectif -->
-                <div class="config-section card">
-                    <h3>📊 Heures Supplémentaires</h3>
-                    <div class="filter-group">
-                        <label for="weekly-target-hours">Objectif de travail hebdomadaire (heures) :</label>
-                        <input type="number" id="weekly-target-hours" class="form-control" value="35" min="0" max="60">
-                        <p class="hint-text">Toute heure effectuée au-delà est comptabilisée en Heures sup.</p>
                     </div>
                 </div>
 
@@ -417,11 +442,11 @@
         </div>
     </div>
 
-    <!-- Modal Détails d'un Lieu -->
+    <!-- Modal Détails d'un Lieu (Daily Summary Breakdown matching Android app) -->
     <div id="details-modal" class="modal-backdrop hidden">
         <div class="modal-content card modal-lg">
             <div class="modal-header">
-                <h2 id="details-place-title">Détails des visites</h2>
+                <h2 id="details-place-title">Détails des visites & Décompte</h2>
                 <button id="btn-close-details-modal" class="btn-icon">&times;</button>
             </div>
             <div class="modal-body">
@@ -430,11 +455,12 @@
                     <table class="data-table">
                         <thead>
                             <tr>
-                                <th>Date & Heure d'Arrivée</th>
-                                <th>Date & Heure de Départ</th>
-                                <th>Durée Brute</th>
-                                <th>Pause / Décalages</th>
-                                <th>Durée Retenue</th>
+                                <th>Jour / Date</th>
+                                <th>Heure Arrivée</th>
+                                <th>Heure Départ</th>
+                                <th>Brut</th>
+                                <th>Déduction Pause</th>
+                                <th>Net Payé</th>
                             </tr>
                         </thead>
                         <tbody id="details-visits-body">
@@ -446,6 +472,6 @@
         </div>
     </div>
 
-    <script src="app.js?v=40"></script>
+    <script src="app.js?v=50"></script>
 </body>
 </html>

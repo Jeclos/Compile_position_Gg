@@ -1,6 +1,7 @@
 /**
  * ChronoLieux - Application Web & PWA
  * Analyseur d'historique Google Maps & Synchro Google Drive
+ * Alignement à 100% avec la logique de l'application Android Badgeuse_Auto
  */
 
 const DEFAULT_TIMELINE_DATA = {
@@ -181,21 +182,33 @@ const DEFAULT_TIMELINE_DATA = {
   ]
 };
 
+// Configuration identique à SettingsEntity de Badgeuse_Auto
 const config = {
     workMode: localStorage.getItem('chronolieux_work_mode') || 'OFFICE',
-    pause: {
-        active: localStorage.getItem('chronolieux_pause_active') !== 'false',
-        startH: parseInt(localStorage.getItem('chronolieux_pause_start_h') || '12'),
-        startM: parseInt(localStorage.getItem('chronolieux_pause_start_m') || '0'),
-        endH: parseInt(localStorage.getItem('chronolieux_pause_end_h') || '14'),
-        endM: parseInt(localStorage.getItem('chronolieux_pause_end_m') || '0'),
-        deductMin: parseInt(localStorage.getItem('chronolieux_pause_deduct_min') || '45')
+    dailyWorkHours: parseFloat(localStorage.getItem('chronolieux_daily_work_hours') || '7.0'),
+    employeeName: localStorage.getItem('chronolieux_employee_name') || 'Jérôme',
+
+    // Déjeuner (LunchBreakCalculator)
+    lunch: {
+        enabled: localStorage.getItem('chronolieux_lunch_enabled') !== 'false',
+        startH: parseInt(localStorage.getItem('chronolieux_lunch_start_h') || '12'),
+        startM: parseInt(localStorage.getItem('chronolieux_lunch_start_m') || '0'),
+        endH: parseInt(localStorage.getItem('chronolieux_lunch_end_h') || '14'),
+        endM: parseInt(localStorage.getItem('chronolieux_lunch_end_m') || '0'),
+        durationMin: parseInt(localStorage.getItem('chronolieux_lunch_duration_min') || '45')
     },
-    offsets: {
-        entryMin: parseInt(localStorage.getItem('chronolieux_offset_entry') || '0'),
-        exitMin: parseInt(localStorage.getItem('chronolieux_offset_exit') || '0')
+
+    // Dépôt (DepotBadgeModeHandler & WorkTimeCalculator)
+    depot: {
+        startH: parseInt(localStorage.getItem('chronolieux_depot_start_h') || '7'),
+        startM: parseInt(localStorage.getItem('chronolieux_depot_start_m') || '30'),
+        endH: parseInt(localStorage.getItem('chronolieux_depot_end_h') || '17'),
+        endM: parseInt(localStorage.getItem('chronolieux_depot_end_m') || '0'),
+        adjustMin: parseInt(localStorage.getItem('chronolieux_depot_adjust_min') || '0')
     },
-    weeklyTargetHours: parseFloat(localStorage.getItem('chronolieux_target_hours') || '35')
+
+    // Domicile (HomeTravelBadgeModeHandler)
+    travelTimeMin: parseInt(localStorage.getItem('chronolieux_travel_time_min') || '15')
 };
 
 const state = {
@@ -210,7 +223,7 @@ const state = {
     charts: { top: null, pie: null }
 };
 
-// Éléments du DOM avec protection contre la valeur nulle
+// Éléments du DOM avec protection nulle
 const DOM = {
     dropZone: document.getElementById('drop-zone'),
     fileInput: document.getElementById('file-input'),
@@ -220,7 +233,6 @@ const DOM = {
     dashboardSection: document.getElementById('dashboard-section'),
 
     btnDemoLoad: document.getElementById('btn-demo-load'),
-    btnSyncDriveHeader: document.getElementById('btn-sync-drive-header'),
     statusNotification: document.getElementById('status-notification'),
     statusNotificationText: document.getElementById('status-notification-text'),
 
@@ -331,17 +343,22 @@ function loadConfigUI() {
     if (radio) radio.checked = true;
     if (DOM.activeModeBadge) DOM.activeModeBadge.innerText = config.workMode;
 
-    if (DOM.pauseActiveToggle) DOM.pauseActiveToggle.checked = config.pause.active;
-    if (document.getElementById('pause-start-h')) document.getElementById('pause-start-h').value = config.pause.startH;
-    if (document.getElementById('pause-start-m')) document.getElementById('pause-start-m').value = config.pause.startM;
-    if (document.getElementById('pause-end-h')) document.getElementById('pause-end-h').value = config.pause.endH;
-    if (document.getElementById('pause-end-m')) document.getElementById('pause-end-m').value = config.pause.endM;
-    if (document.getElementById('pause-deduct-min')) document.getElementById('pause-deduct-min').value = config.pause.deductMin;
+    if (DOM.pauseActiveToggle) DOM.pauseActiveToggle.checked = config.lunch.enabled;
+    if (document.getElementById('pause-start-h')) document.getElementById('pause-start-h').value = config.lunch.startH;
+    if (document.getElementById('pause-start-m')) document.getElementById('pause-start-m').value = config.lunch.startM;
+    if (document.getElementById('pause-end-h')) document.getElementById('pause-end-h').value = config.lunch.endH;
+    if (document.getElementById('pause-end-m')) document.getElementById('pause-end-m').value = config.lunch.endM;
+    if (document.getElementById('pause-deduct-min')) document.getElementById('pause-deduct-min').value = config.lunch.durationMin;
 
-    if (document.getElementById('offset-entry-min')) document.getElementById('offset-entry-min').value = config.offsets.entryMin;
-    if (document.getElementById('offset-exit-min')) document.getElementById('offset-exit-min').value = config.offsets.exitMin;
+    if (document.getElementById('depot-start-h')) document.getElementById('depot-start-h').value = config.depot.startH;
+    if (document.getElementById('depot-start-m')) document.getElementById('depot-start-m').value = config.depot.startM;
+    if (document.getElementById('depot-end-h')) document.getElementById('depot-end-h').value = config.depot.endH;
+    if (document.getElementById('depot-end-m')) document.getElementById('depot-end-m').value = config.depot.endM;
+    if (document.getElementById('depot-adjust-min')) document.getElementById('depot-adjust-min').value = config.depot.adjustMin;
 
-    if (document.getElementById('weekly-target-hours')) document.getElementById('weekly-target-hours').value = config.weeklyTargetHours;
+    if (document.getElementById('travel-time-min')) document.getElementById('travel-time-min').value = config.travelTimeMin;
+    if (document.getElementById('daily-work-hours')) document.getElementById('daily-work-hours').value = config.dailyWorkHours;
+    if (document.getElementById('employee-name')) document.getElementById('employee-name').value = config.employeeName;
 }
 
 function setupConfigHandlers() {
@@ -355,28 +372,40 @@ function setupConfigHandlers() {
             localStorage.setItem('chronolieux_work_mode', selectedMode);
             if (DOM.activeModeBadge) DOM.activeModeBadge.innerText = selectedMode;
 
-            config.pause.active = DOM.pauseActiveToggle.checked;
-            config.pause.startH = parseInt(document.getElementById('pause-start-h').value || '12');
-            config.pause.startM = parseInt(document.getElementById('pause-start-m').value || '0');
-            config.pause.endH = parseInt(document.getElementById('pause-end-h').value || '14');
-            config.pause.endM = parseInt(document.getElementById('pause-end-m').value || '0');
-            config.pause.deductMin = parseInt(document.getElementById('pause-deduct-min').value || '45');
+            config.lunch.enabled = DOM.pauseActiveToggle ? DOM.pauseActiveToggle.checked : true;
+            config.lunch.startH = parseInt(document.getElementById('pause-start-h').value || '12');
+            config.lunch.startM = parseInt(document.getElementById('pause-start-m').value || '0');
+            config.lunch.endH = parseInt(document.getElementById('pause-end-h').value || '14');
+            config.lunch.endM = parseInt(document.getElementById('pause-end-m').value || '0');
+            config.lunch.durationMin = parseInt(document.getElementById('pause-deduct-min').value || '45');
 
-            localStorage.setItem('chronolieux_pause_active', config.pause.active);
-            localStorage.setItem('chronolieux_pause_start_h', config.pause.startH);
-            localStorage.setItem('chronolieux_pause_start_m', config.pause.startM);
-            localStorage.setItem('chronolieux_pause_end_h', config.pause.endH);
-            localStorage.setItem('chronolieux_pause_end_m', config.pause.endM);
-            localStorage.setItem('chronolieux_pause_deduct_min', config.pause.deductMin);
+            localStorage.setItem('chronolieux_lunch_enabled', config.lunch.enabled);
+            localStorage.setItem('chronolieux_lunch_start_h', config.lunch.startH);
+            localStorage.setItem('chronolieux_lunch_start_m', config.lunch.startM);
+            localStorage.setItem('chronolieux_lunch_end_h', config.lunch.endH);
+            localStorage.setItem('chronolieux_lunch_end_m', config.lunch.endM);
+            localStorage.setItem('chronolieux_lunch_duration_min', config.lunch.durationMin);
 
-            config.offsets.entryMin = parseInt(document.getElementById('offset-entry-min').value || '0');
-            config.offsets.exitMin = parseInt(document.getElementById('offset-exit-min').value || '0');
+            config.depot.startH = parseInt(document.getElementById('depot-start-h').value || '7');
+            config.depot.startM = parseInt(document.getElementById('depot-start-m').value || '30');
+            config.depot.endH = parseInt(document.getElementById('depot-end-h').value || '17');
+            config.depot.endM = parseInt(document.getElementById('depot-end-m').value || '0');
+            config.depot.adjustMin = parseInt(document.getElementById('depot-adjust-min').value || '0');
 
-            localStorage.setItem('chronolieux_offset_entry', config.offsets.entryMin);
-            localStorage.setItem('chronolieux_offset_exit', config.offsets.exitMin);
+            localStorage.setItem('chronolieux_depot_start_h', config.depot.startH);
+            localStorage.setItem('chronolieux_depot_start_m', config.depot.startM);
+            localStorage.setItem('chronolieux_depot_end_h', config.depot.endH);
+            localStorage.setItem('chronolieux_depot_end_m', config.depot.endM);
+            localStorage.setItem('chronolieux_depot_adjust_min', config.depot.adjustMin);
 
-            config.weeklyTargetHours = parseFloat(document.getElementById('weekly-target-hours').value || '35');
-            localStorage.setItem('chronolieux_target_hours', config.weeklyTargetHours);
+            config.travelTimeMin = parseInt(document.getElementById('travel-time-min').value || '15');
+            localStorage.setItem('chronolieux_travel_time_min', config.travelTimeMin);
+
+            config.dailyWorkHours = parseFloat(document.getElementById('daily-work-hours').value || '7.0');
+            localStorage.setItem('chronolieux_daily_work_hours', config.dailyWorkHours);
+
+            config.employeeName = document.getElementById('employee-name').value || 'Jérôme';
+            localStorage.setItem('chronolieux_employee_name', config.employeeName);
 
             DOM.configModal.classList.add('hidden');
 
@@ -398,93 +427,107 @@ function setupConfigHandlers() {
 
 function showModeInfoModal(mode) {
     if (mode === 'OFFICE') {
-        DOM.modeInfoTitle.innerText = "Mode OFFICE (Multi-lieux)";
+        DOM.modeInfoTitle.innerText = "Mode OFFICE (OfficeBadgeModeHandler)";
         DOM.modeInfoBody.innerHTML = `
             <p><strong>Fonctionnement :</strong></p>
             <ul style="padding-left:1.2rem; margin-top:0.4rem;">
-                <li>Entrée automatique à l'arrivée sur un lieu.</li>
-                <li>Sortie automatique au départ du lieu.</li>
+                <li>Entrée/Sortie automatique enregistrée sur chaque lieu.</li>
                 <li>Plusieurs lieux possibles dans la même journée.</li>
-                <li>Les temps sont calculés séparément pour chaque lieu.</li>
+                <li>Calcul exact du temps réel présent sur site.</li>
             </ul>
-            <p style="margin-top:0.8rem;"><strong>Recommandé pour :</strong> Bureaux, interventions multiples, déplacements entre sites.</p>
         `;
     } else if (mode === 'DEPOT') {
-        DOM.modeInfoTitle.innerText = "Mode DEPOT (Chantier / Journée unique)";
+        DOM.modeInfoTitle.innerText = "Mode DEPOT (DepotBadgeModeHandler)";
         DOM.modeInfoBody.innerHTML = `
             <p><strong>Fonctionnement :</strong></p>
             <ul style="padding-left:1.2rem; margin-top:0.4rem;">
-                <li>Une seule journée de travail comptabilisée.</li>
-                <li>L'entrée correspond à la PREMIÈRE arrivée au dépôt.</li>
-                <li>Les sorties avant l'heure minimale sont ignorées.</li>
-                <li>La PREMIÈRE sortie après l'heure minimale clôture la journée.</li>
+                <li>Borne inférieure d'arrivée = heure officielle de début dépôt (${config.depot.startH}h${config.depot.startM}).</li>
+                <li>Borne supérieure de départ = heure officielle de fin dépôt (${config.depot.endH}h${config.depot.endM}).</li>
+                <li>Ajustement forfaitaire quotidien (+/- ${config.depot.adjustMin} min) appliqué.</li>
             </ul>
-            <p style="margin-top:0.8rem;"><strong>Exemple :</strong> Si heure minimale = 16h30, un départ à 16h10 est ignoré, et la sortie enregistrée à 16h31 ferme la journée.</p>
         `;
     } else if (mode === 'HOME_TRAVEL') {
-        DOM.modeInfoTitle.innerText = "Mode HOME_TRAVEL (Départ domicile)";
+        DOM.modeInfoTitle.innerText = "Mode HOME_TRAVEL (HomeTravelBadgeModeHandler)";
         DOM.modeInfoBody.innerHTML = `
             <p><strong>Fonctionnement :</strong></p>
             <ul style="padding-left:1.2rem; margin-top:0.4rem;">
-                <li>Le départ du domicile démarre la journée de travail.</li>
-                <li>Le retour au domicile termine la journée.</li>
-                <li>Le temps de trajet est automatiquement pris en compte dans la durée globale.</li>
+                <li>Départ du domicile décale l'heure de début de -${config.travelTimeMin} min.</li>
+                <li>Retour au domicile décale l'heure de fin de -${config.travelTimeMin} min.</li>
             </ul>
-            <p style="margin-top:0.8rem;"><strong>Recommandé pour :</strong> Déplacements quotidiens, journées sans point fixe.</p>
         `;
     }
     DOM.modeInfoModal.classList.remove('hidden');
 }
 
-// MOTEUR DE CALCUL DE RÈGLES
-function processVisitWithRules(visit) {
+// --- MOTEUR DE CALCUL DE RÈGLES ALIGNÉ SUR WorkTimeCalculator.kt & LunchBreakCalculator.kt ---
+function computeLunchAbsenceMinutes(presencesOfDay) {
+    if (!config.lunch.enabled) return 0;
+
+    const pauseMin = config.lunch.durationMin;
+    const sorted = presencesOfDay.slice().sort((a, b) => a.startTime - b.startTime);
+    if (sorted.length === 0) return 0;
+
+    const refDate = new Date(sorted[0].startTime);
+    const windowStart = new Date(refDate.getFullYear(), refDate.getMonth(), refDate.getDate(), config.lunch.startH, config.lunch.startM).getTime();
+    const windowEnd = new Date(refDate.getFullYear(), refDate.getMonth(), refDate.getDate(), config.lunch.endH, config.lunch.endM).getTime();
+
+    const dayStart = sorted[0].startTime.getTime();
+    const dayEnd = sorted[sorted.length - 1].endTime.getTime();
+
+    // 🧠 LOGIQUE ANTHOLOGIQUE LunchBreakCalculator.kt : Seules les JOURNÉES COMPLÈTES (isFullDay) subissent la déduction déjeuner !
+    const isFullDay = (dayStart < windowStart && dayEnd > windowEnd);
+    if (!isFullDay) return 0; // Demi-journée -> Pas de pause déjeuner déduite !
+
+    let absenceInWindowMs = 0;
+    for (let i = 0; i < sorted.length - 1; i++) {
+        const gapStart = sorted[i].endTime.getTime();
+        const gapEnd = sorted[i + 1].startTime.getTime();
+
+        const overlapStart = Math.max(gapStart, windowStart);
+        const overlapEnd = Math.min(gapEnd, windowEnd);
+
+        if (overlapEnd > overlapStart) {
+            absenceInWindowMs += (overlapEnd - overlapStart);
+        }
+    }
+
+    const absenceInWindowMin = Math.floor(absenceInWindowMs / 60000);
+    // 🧠 LOGIQUE QUOTA : pauseMin - absenceInWindowMin
+    return Math.max(0, pauseMin - absenceInWindowMin);
+}
+
+function processVisitWithRules(visit, dayVisits) {
     let startTime = new Date(visit.startTime);
     let endTime = new Date(visit.endTime);
 
-    if (config.offsets.entryMin > 0) {
-        startTime = new Date(startTime.getTime() + config.offsets.entryMin * 60000);
+    // Mode DEPOT
+    if (config.workMode === 'DEPOT') {
+        const minStart = new Date(startTime.getFullYear(), startTime.getMonth(), startTime.getDate(), config.depot.startH, config.depot.startM);
+        const maxEnd = new Date(endTime.getFullYear(), endTime.getMonth(), endTime.getDate(), config.depot.endH, config.depot.endM);
+
+        if (startTime < minStart) startTime = minStart;
+        if (endTime > maxEnd) endTime = maxEnd;
     }
-    if (config.offsets.exitMin > 0) {
-        endTime = new Date(endTime.getTime() - config.offsets.exitMin * 60000);
+
+    // Mode HOME_TRAVEL
+    if (config.workMode === 'HOME_TRAVEL') {
+        const travelMs = config.travelTimeMin * 60000;
+        startTime = new Date(Math.max(0, startTime.getTime() - travelMs));
+        endTime = new Date(Math.max(startTime.getTime(), endTime.getTime() - travelMs));
     }
 
     let grossMinutes = Math.max(0, Math.round((endTime - startTime) / 60000));
-    let pauseDeducted = 0;
-
-    if (config.pause.active && grossMinutes > 0) {
-        const lunchStart = new Date(startTime.getFullYear(), startTime.getMonth(), startTime.getDate(), config.pause.startH, config.pause.startM);
-        const lunchEnd = new Date(startTime.getFullYear(), startTime.getMonth(), startTime.getDate(), config.pause.endH, config.pause.endM);
-        const windowDurationMin = Math.round((lunchEnd - lunchStart) / 60000);
-
-        const overlapStart = new Date(Math.max(startTime, lunchStart));
-        const overlapEnd = new Date(Math.min(endTime, lunchEnd));
-
-        let presentInLunchWindowMin = 0;
-        if (overlapEnd > overlapStart) {
-            presentInLunchWindowMin = Math.round((overlapEnd - overlapStart) / 60000);
-        }
-
-        if (presentInLunchWindowMin > 0) {
-            const absenceInLunchWindowMin = Math.max(0, windowDurationMin - presentInLunchWindowMin);
-            const extraDeductionMin = Math.max(0, config.pause.deductMin - absenceInLunchWindowMin);
-            pauseDeducted = Math.min(extraDeductionMin, presentInLunchWindowMin);
-        }
-    }
-
-    const netMinutes = Math.max(0, grossMinutes - pauseDeducted);
 
     return {
         ...visit,
         adjustedStartTime: startTime,
         adjustedEndTime: endTime,
-        grossMinutes: grossMinutes,
-        pauseDeductedMinutes: pauseDeducted,
-        durationMinutes: netMinutes
+        grossMinutes: grossMinutes
     };
 }
 
 function reprocessVisitsWithRules() {
-    state.processedVisits = state.rawVisits.map(v => processVisitWithRules(v));
+    state.processedVisits = state.rawVisits.map(v => processVisitWithRules(v, state.rawVisits));
     applyFiltersAndRender();
 }
 
@@ -583,7 +626,7 @@ function processAndDisplayVisits(visits, sourceName) {
     if (DOM.avatarInitials) DOM.avatarInitials.innerText = sourceName.charAt(0).toUpperCase();
     if (DOM.googleUserProfile) DOM.googleUserProfile.classList.remove('hidden');
 
-    state.processedVisits = visits.map(v => processVisitWithRules(v));
+    state.processedVisits = visits.map(v => processVisitWithRules(v, visits));
 
     const placeNames = Array.from(new Set(visits.map(v => v.name))).sort();
     state.availablePlaces = placeNames;
@@ -883,50 +926,81 @@ function applyFiltersAndRender() {
 
     state.filteredVisits = filtered;
 
-    const groupByKey = DOM.groupBySelect ? DOM.groupBySelect.value : 'name';
-    const groupsMap = new Map();
+    // Regroupement par Journée & par Lieu comme dans WorkTimeCalculator.kt
+    const daysMap = new Map();
 
     filtered.forEach(v => {
-        const key = v[groupByKey] || v.name;
-        if (!groupsMap.has(key)) {
-            groupsMap.set(key, {
-                key: key,
-                name: v.name,
-                address: v.address,
-                city: v.city,
-                totalMinutes: 0,
-                visitCount: 0,
-                visits: []
-            });
+        const dayKey = formatDateKey(v.startTime);
+        if (!daysMap.has(dayKey)) {
+            daysMap.set(dayKey, []);
         }
-        const g = groupsMap.get(key);
-        g.totalMinutes += v.durationMinutes;
-        g.visitCount += 1;
-        g.visits.push(v);
+        daysMap.get(dayKey).push(v);
     });
 
-    const totalMinutesAllFiltered = filtered.reduce((acc, v) => acc + v.durationMinutes, 0);
+    // Calcul du temps payable par jour selon WorkTimeCalculator.computePayableMinutes
+    let totalPayableMinutesAll = 0;
+    const groupsMap = new Map();
+    let totalWorkDays = daysMap.size;
+
+    daysMap.forEach((dayVisits, dayKey) => {
+        const rawMinutes = dayVisits.reduce((acc, v) => acc + v.grossMinutes, 0);
+        const lunchDeduction = computeLunchAbsenceMinutes(dayVisits);
+        const depotAdjust = (config.workMode === 'DEPOT') ? config.depot.adjustMin : 0;
+
+        const dayPayableMinutes = Math.max(0, rawMinutes - lunchDeduction + depotAdjust);
+        totalPayableMinutesAll += dayPayableMinutes;
+
+        dayVisits.forEach(v => {
+            const placeKey = v.name;
+            if (!groupsMap.has(placeKey)) {
+                groupsMap.set(placeKey, {
+                    key: placeKey,
+                    name: v.name,
+                    address: v.address,
+                    city: v.city,
+                    totalMinutes: 0,
+                    visitCount: 0,
+                    visits: []
+                });
+            }
+            const g = groupsMap.get(placeKey);
+            g.totalMinutes += dayPayableMinutes / dayVisits.length;
+            g.visitCount += 1;
+            g.visits.push({
+                ...v,
+                lunchDeductedMinutes: lunchDeduction,
+                netPayableMinutes: dayPayableMinutes
+            });
+        });
+    });
 
     const groupedArray = Array.from(groupsMap.values()).map(g => {
+        const roundedMin = Math.round(g.totalMinutes);
         return {
             ...g,
-            percentage: totalMinutesAllFiltered > 0 ? (g.totalMinutes / totalMinutesAllFiltered) * 100 : 0,
-            avgMinutes: Math.round(g.totalMinutes / g.visitCount)
+            totalMinutes: roundedMin,
+            percentage: totalPayableMinutesAll > 0 ? (roundedMin / totalPayableMinutesAll) * 100 : 0,
+            avgMinutes: Math.round(roundedMin / g.visitCount)
         };
     });
 
     state.groupedPlaces = groupedArray;
 
-    renderKPIs(totalMinutesAllFiltered, groupedArray);
+    renderKPIs(totalPayableMinutesAll, totalWorkDays);
     renderTable();
     renderCharts();
 }
 
-function renderKPIs(totalMinutes, groupedArray) {
+function renderKPIs(totalMinutes, totalWorkDays) {
     if (DOM.kpiTotalTime) DOM.kpiTotalTime.innerText = formatDuration(totalMinutes);
 
-    const targetMinutes = config.weeklyTargetHours * 60;
-    const overtimeMinutes = Math.max(0, totalMinutes - targetMinutes);
+    // Calcul identique à StatisticsScreen.kt :
+    // dailyWorkMinutes = dailyWorkHours * 60
+    // overtimeMinutes = (totalMinutes - totalWorkDays * dailyWorkMinutes).coerceAtLeast(0)
+    const dailyWorkMinutes = config.dailyWorkHours * 60;
+    const targetTotalMinutes = totalWorkDays * dailyWorkMinutes;
+    const overtimeMinutes = Math.max(0, totalMinutes - targetTotalMinutes);
+
     if (DOM.kpiOvertime) DOM.kpiOvertime.innerText = formatDuration(overtimeMinutes);
 }
 
@@ -1025,7 +1099,7 @@ function renderCharts() {
             data: {
                 labels: labels,
                 datasets: [{
-                    label: 'Temps (en Heures)',
+                    label: 'Temps Payé (Heures)',
                     data: dataHours,
                     backgroundColor: colors,
                     borderRadius: 6
@@ -1085,13 +1159,14 @@ function showDetailsModal(placeGroup) {
 
     placeGroup.visits.forEach(v => {
         const tr = document.createElement('tr');
-        const pauseInfo = v.pauseDeductedMinutes > 0 ? `Pause: -${v.pauseDeductedMinutes}m` : 'Aucune';
+        const pauseInfo = v.lunchDeductedMinutes > 0 ? `Déjeuner: -${v.lunchDeductedMinutes}m` : 'Aucune';
         tr.innerHTML = `
-            <td>${formatDate(v.startTime)}</td>
-            <td>${formatDate(v.endTime)}</td>
+            <td><strong>${formatDayAndDate(v.startTime)}</strong></td>
+            <td>${formatTimeOnly(v.startTime)}</td>
+            <td>${formatTimeOnly(v.endTime)}</td>
             <td>${formatDuration(v.grossMinutes)}</td>
             <td><span class="mode-badge">${pauseInfo}</span></td>
-            <td><strong>${formatDuration(v.durationMinutes)}</strong></td>
+            <td><strong>${formatDuration(Math.round(v.netPayableMinutes || v.grossMinutes))}</strong></td>
         `;
         DOM.detailsVisitsBody.appendChild(tr);
     });
@@ -1103,7 +1178,8 @@ function exportToCSV() {
     if (state.groupedPlaces.length === 0) return;
 
     let csvContent = "data:text/csv;charset=utf-8,\uFEFF";
-    csvContent += "Lieu;Adresse;Ville;Temps Total (minutes);Temps Formate;Nombre de Visites;Moyenne par Visite (min);Pourcentage (%)\n";
+    csvContent += "Salarie: " + config.employeeName + "\n";
+    csvContent += "Lieu;Adresse;Ville;Temps Paye (minutes);Temps Formate;Nombre de Visites;Moyenne par Jour (min);Pourcentage (%)\n";
 
     state.groupedPlaces.forEach(p => {
         const row = [
@@ -1122,7 +1198,7 @@ function exportToCSV() {
     const encodedUri = encodeURI(csvContent);
     const link = document.createElement("a");
     link.setAttribute("href", encodedUri);
-    link.setAttribute("download", `Chronolieux_Statistiques_${new Date().toISOString().slice(0, 10)}.csv`);
+    link.setAttribute("download", `BadgeuseAuto_Statistiques_${config.employeeName}_${new Date().toISOString().slice(0, 10)}.csv`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
@@ -1149,10 +1225,20 @@ function formatDuration(minutes) {
     return `${hours}h ${mins}min`;
 }
 
-function formatDate(date) {
+function formatDateKey(date) {
+    return date.toISOString().slice(0, 10);
+}
+
+function formatDayAndDate(date) {
     if (!date) return '-';
-    return date.toLocaleString('fr-FR', {
-        day: '2-digit', month: '2-digit', year: 'numeric',
+    return date.toLocaleDateString('fr-FR', {
+        weekday: 'short', day: '2-digit', month: '2-digit', year: 'numeric'
+    });
+}
+
+function formatTimeOnly(date) {
+    if (!date) return '-';
+    return date.toLocaleTimeString('fr-FR', {
         hour: '2-digit', minute: '2-digit'
     });
 }
