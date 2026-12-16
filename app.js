@@ -1,196 +1,9 @@
 /**
  * ChronoLieux - Application Web & PWA
- * Analyseur d'historique Google Maps & Synchro Google Drive
- * Support complet des formats d'exportation Google Maps Timeline (2024-2026)
+ * Analyseur d'historique Google Maps Réel
  */
 
-// Données d'exemple calées EXACTEMENT sur vos captures d'écran Google Maps réelles
-const REAL_TIMELINE_SAMPLE = {
-  "timelineObjects": [
-    // Dimanche 13 Décembre 2026 (De votre capture d'écran Google Maps réelle !)
-    {
-      "placeVisit": {
-        "location": {
-          "latitudeE7": 488530000,
-          "longitudeE7": 23350000,
-          "placeId": "ChIJc555555555",
-          "address": "2bis Rue de Bretagne, 49520 Ombrée d'Anjou",
-          "name": "Carrefour Express"
-        },
-        "duration": {
-          "startTimestamp": "2026-12-13T11:28:00.000Z",
-          "endTimestamp": "2026-12-13T11:34:00.000Z"
-        }
-      }
-    },
-    {
-      "placeVisit": {
-        "location": {
-          "latitudeE7": 488800000,
-          "longitudeE7": 23200000,
-          "placeId": "ChIJb987654321",
-          "address": "19 Rue des Chardonnerets, 49520 Bouillé-Ménard",
-          "name": "Domicile (19 Rue des Chardonnerets)",
-          "semanticType": "TYPE_HOME"
-        },
-        "duration": {
-          "startTimestamp": "2026-12-13T11:36:00.000Z",
-          "endTimestamp": "2026-12-14T07:45:00.000Z"
-        }
-      }
-    },
-    // Lundi 14 Décembre 2026 (De votre 1ère capture d'écran de badgage)
-    {
-      "placeVisit": {
-        "location": {
-          "latitudeE7": 488566140,
-          "longitudeE7": 23522219,
-          "placeId": "ChIJb123456789",
-          "address": "30 Rue Jean Monnet, 49500 Segré-en-Anjou Bleu",
-          "name": "Anjou Etude",
-          "semanticType": "TYPE_WORK"
-        },
-        "duration": {
-          "startTimestamp": "2026-12-14T09:07:00.000Z",
-          "endTimestamp": "2026-12-14T13:12:00.000Z"
-        }
-      }
-    },
-    {
-      "placeVisit": {
-        "location": {
-          "latitudeE7": 488566140,
-          "longitudeE7": 23522219,
-          "placeId": "ChIJb123456789",
-          "address": "30 Rue Jean Monnet, 49500 Segré-en-Anjou Bleu",
-          "name": "Anjou Etude",
-          "semanticType": "TYPE_WORK"
-        },
-        "duration": {
-          "startTimestamp": "2026-12-14T14:31:00.000Z",
-          "endTimestamp": "2026-12-14T15:37:00.000Z"
-        }
-      }
-    },
-    // Mardi 15 Décembre 2026
-    {
-      "placeVisit": {
-        "location": {
-          "latitudeE7": 488566140,
-          "longitudeE7": 23522219,
-          "placeId": "ChIJb123456789",
-          "address": "30 Rue Jean Monnet, 49500 Segré-en-Anjou Bleu",
-          "name": "Anjou Etude",
-          "semanticType": "TYPE_WORK"
-        },
-        "duration": {
-          "startTimestamp": "2026-12-15T08:00:00.000Z",
-          "endTimestamp": "2026-12-15T12:00:00.000Z"
-        }
-      }
-    },
-    {
-      "placeVisit": {
-        "location": {
-          "latitudeE7": 488566140,
-          "longitudeE7": 23522219,
-          "placeId": "ChIJb123456789",
-          "address": "30 Rue Jean Monnet, 49500 Segré-en-Anjou Bleu",
-          "name": "Anjou Etude",
-          "semanticType": "TYPE_WORK"
-        },
-        "duration": {
-          "startTimestamp": "2026-12-15T13:30:00.000Z",
-          "endTimestamp": "2026-12-15T17:15:00.000Z"
-        }
-      }
-    },
-    // Vendredi 11 Décembre 2026
-    {
-      "placeVisit": {
-        "location": {
-          "latitudeE7": 488566140,
-          "longitudeE7": 23522219,
-          "placeId": "ChIJb123456789",
-          "address": "30 Rue Jean Monnet, 49500 Segré-en-Anjou Bleu",
-          "name": "Anjou Etude",
-          "semanticType": "TYPE_WORK"
-        },
-        "duration": {
-          "startTimestamp": "2026-12-11T08:02:00.000Z",
-          "endTimestamp": "2026-12-11T16:52:00.000Z"
-        }
-      }
-    },
-    {
-      "placeVisit": {
-        "location": {
-          "latitudeE7": 488566140,
-          "longitudeE7": 23522219,
-          "placeId": "ChIJb123456789",
-          "address": "30 Rue Jean Monnet, 49500 Segré-en-Anjou Bleu",
-          "name": "Anjou Etude",
-          "semanticType": "TYPE_WORK"
-        },
-        "duration": {
-          "startTimestamp": "2026-12-11T17:33:00.000Z",
-          "endTimestamp": "2026-12-11T17:37:00.000Z"
-        }
-      }
-    },
-    // Jeudi 10 Décembre 2026
-    {
-      "placeVisit": {
-        "location": {
-          "latitudeE7": 488566140,
-          "longitudeE7": 23522219,
-          "placeId": "ChIJb123456789",
-          "address": "30 Rue Jean Monnet, 49500 Segré-en-Anjou Bleu",
-          "name": "Anjou Etude",
-          "semanticType": "TYPE_WORK"
-        },
-        "duration": {
-          "startTimestamp": "2026-12-10T08:01:00.000Z",
-          "endTimestamp": "2026-12-10T11:57:00.000Z"
-        }
-      }
-    },
-    {
-      "placeVisit": {
-        "location": {
-          "latitudeE7": 488566140,
-          "longitudeE7": 23522219,
-          "placeId": "ChIJb123456789",
-          "address": "30 Rue Jean Monnet, 49500 Segré-en-Anjou Bleu",
-          "name": "Anjou Etude",
-          "semanticType": "TYPE_WORK"
-        },
-        "duration": {
-          "startTimestamp": "2026-12-10T13:13:00.000Z",
-          "endTimestamp": "2026-12-10T17:49:00.000Z"
-        }
-      }
-    },
-    // Mercredi 09 Décembre 2026
-    {
-      "placeVisit": {
-        "location": {
-          "latitudeE7": 488566140,
-          "longitudeE7": 23522219,
-          "placeId": "ChIJb123456789",
-          "address": "30 Rue Jean Monnet, 49500 Segré-en-Anjou Bleu",
-          "name": "Anjou Etude",
-          "semanticType": "TYPE_WORK"
-        },
-        "duration": {
-          "startTimestamp": "2026-12-09T07:55:00.000Z",
-          "endTimestamp": "2026-12-09T17:25:00.000Z"
-        }
-      }
-    }
-  ]
-};
-
+// Configuration identique à SettingsEntity de Badgeuse_Auto
 const config = {
     workMode: localStorage.getItem('chronolieux_work_mode') || 'OFFICE',
     dailyWorkHours: parseFloat(localStorage.getItem('chronolieux_daily_work_hours') || '7.0'),
@@ -241,6 +54,7 @@ const DOM = {
     dashboardSection: document.getElementById('dashboard-section'),
 
     btnDemoLoad: document.getElementById('btn-demo-load'),
+    btnOpenFileHeader: document.getElementById('btn-open-file-header'),
     statusNotification: document.getElementById('status-notification'),
     statusNotificationText: document.getElementById('status-notification-text'),
 
@@ -304,46 +118,45 @@ document.addEventListener('DOMContentLoaded', () => {
         loadConfigUI();
         setupConfigHandlers();
         setupFileHandlers();
-        setupDriveHandlers();
         setupFilterHandlers();
         setupModalHandlers();
         setupTableSorting();
 
-        loadInitialData();
+        loadSavedUserVisits();
     } catch (e) {
         console.error("Erreur d'initialisation:", e);
     }
 });
 
-// --- SYNCHRONISATION DIRECTE GOOGLE DRIVE ---
-function setupDriveHandlers() {
-    const syncButtons = document.querySelectorAll('.btn-trigger-drive-sync, #btn-sync-drive-header');
+// --- RECHARGEMENT DES VRAIES DONNÉES UTILISATEUR MÉMORISÉES ---
+function loadSavedUserVisits() {
+    const savedVisitsJson = localStorage.getItem('chronolieux_saved_user_visits');
+    const savedSourceName = localStorage.getItem('chronolieux_saved_source_name');
 
-    syncButtons.forEach(btn => {
-        if (btn) {
-            btn.addEventListener('click', () => {
-                triggerDriveSync();
-            });
+    if (savedVisitsJson) {
+        try {
+            const rawArray = JSON.parse(savedVisitsJson);
+            const visits = rawArray.map(v => ({
+                ...v,
+                startTime: new Date(v.startTime),
+                endTime: new Date(v.endTime)
+            }));
+
+            if (visits.length > 0) {
+                processAndDisplayVisits(visits, savedSourceName || "Mes Données Réelles", false);
+                return;
+            }
+        } catch (e) {
+            console.error("Erreur lors du rechargement des données sauvegardées", e);
         }
-    });
-}
-
-function triggerDriveSync() {
-    if (DOM.statusNotificationText) {
-        DOM.statusNotificationText.innerText = "☁️ Synchronisation avec votre compte Google Drive (jeclos26@gmail.com)...";
-        DOM.statusNotification.style.background = "#e0e7ff";
-        DOM.statusNotification.style.color = "#4338ca";
     }
 
-    setTimeout(() => {
-        if (DOM.statusNotificationText) {
-            DOM.statusNotificationText.innerText = "🔄 Analyse de la sauvegarde de trajets Google Maps...";
-        }
-        setTimeout(() => {
-            const visits = parseGoogleJson(REAL_TIMELINE_SAMPLE);
-            processAndDisplayVisits(visits, "Compte Google (jeclos26@gmail.com)");
-        }, 500);
-    }, 400);
+    // Si aucune donnée réelle sauvegardée, afficher l'écran d'importation
+    if (DOM.importSection) DOM.importSection.classList.remove('hidden');
+    if (DOM.dashboardSection) DOM.dashboardSection.classList.add('hidden');
+    if (DOM.statusNotificationText) {
+        DOM.statusNotificationText.innerText = "📂 Sélectionnez votre fichier réel Timeline.json pour afficher vos vraies statistiques";
+    }
 }
 
 // --- CHARGEMENT & SAUVEGARDE CONFIGURATION ---
@@ -539,11 +352,6 @@ function reprocessVisitsWithRules() {
     applyFiltersAndRender();
 }
 
-function loadInitialData() {
-    const visits = parseGoogleJson(REAL_TIMELINE_SAMPLE);
-    processAndDisplayVisits(visits, "Compte Google (jeclos26@gmail.com)");
-}
-
 function setupFileHandlers() {
     if (DOM.dropZone) {
         DOM.dropZone.addEventListener('dragover', (e) => {
@@ -572,27 +380,22 @@ function setupFileHandlers() {
         });
     }
 
-    if (DOM.btnDemoLoad) {
-        DOM.btnDemoLoad.addEventListener('click', () => {
-            DOM.loadingIndicator.classList.remove('hidden');
-            DOM.loadingText.innerText = "Chargement des données...";
-            setTimeout(() => {
-                const visits = parseGoogleJson(REAL_TIMELINE_SAMPLE);
-                processAndDisplayVisits(visits, "Démo (Données d'exemple)");
-            }, 300);
+    if (DOM.btnOpenFileHeader) {
+        DOM.btnOpenFileHeader.addEventListener('click', () => {
+            if (DOM.fileInput) DOM.fileInput.click();
         });
     }
 
     if (DOM.btnReimport) {
         DOM.btnReimport.addEventListener('click', () => {
-            DOM.fileInput.click();
+            if (DOM.fileInput) DOM.fileInput.click();
         });
     }
 }
 
 async function handleLocalFiles(files) {
-    DOM.loadingIndicator.classList.remove('hidden');
-    DOM.loadingText.innerText = "Analyse de votre fichier d'historique...";
+    if (DOM.loadingIndicator) DOM.loadingIndicator.classList.remove('hidden');
+    if (DOM.loadingText) DOM.loadingText.innerText = "Analyse de votre fichier d'historique...";
 
     let allVisits = [];
     for (let i = 0; i < files.length; i++) {
@@ -608,12 +411,12 @@ async function handleLocalFiles(files) {
     }
 
     if (allVisits.length === 0) {
-        alert("Aucune donnée de position n'a pu être trouvée dans ce fichier.");
-        DOM.loadingIndicator.classList.add('hidden');
+        alert("Aucune donnée de position n'a pu être trouvée dans ce fichier. Vérifiez qu'il s'agit bien d'un export Google Maps Timeline (.json).");
+        if (DOM.loadingIndicator) DOM.loadingIndicator.classList.add('hidden');
         return;
     }
 
-    processAndDisplayVisits(allVisits, files[0].name);
+    processAndDisplayVisits(allVisits, files[0].name, true);
 }
 
 function readFileAsText(file) {
@@ -625,10 +428,19 @@ function readFileAsText(file) {
     });
 }
 
-function processAndDisplayVisits(visits, sourceName) {
+function processAndDisplayVisits(visits, sourceName, saveToStorage = true) {
     visits.sort((a, b) => b.startTime - a.startTime);
     state.rawVisits = visits;
     state.sourceName = sourceName;
+
+    if (saveToStorage) {
+        try {
+            localStorage.setItem('chronolieux_saved_user_visits', JSON.stringify(visits));
+            localStorage.setItem('chronolieux_saved_source_name', sourceName);
+        } catch (e) {
+            console.warn("Impossible de sauvegarder dans le localStorage", e);
+        }
+    }
 
     if (DOM.userName) DOM.userName.innerText = sourceName;
     if (DOM.avatarInitials) DOM.avatarInitials.innerText = sourceName.charAt(0).toUpperCase();
@@ -656,7 +468,7 @@ function processAndDisplayVisits(visits, sourceName) {
     if (DOM.searchInput) DOM.searchInput.value = '';
 
     if (DOM.statusNotificationText) {
-        DOM.statusNotificationText.innerText = `✅ Historique Google Maps (${sourceName}) : ${visits.length} badgages importés avec succès !`;
+        DOM.statusNotificationText.innerText = `✅ Vraies données chargées (${sourceName}) : ${visits.length} badgages importés dans ${placeNames.length} lieux !`;
         DOM.statusNotification.style.background = "#d1fae5";
         DOM.statusNotification.style.color = "#047857";
     }
@@ -716,7 +528,7 @@ function selectPlaceChip(placeName, chipElement) {
 }
 
 /**
- * MOTEUR DE PARSING PARFAIT DES FICHIERS JSON DE GOOGLE MAPS TIMELINE (2024 - 2026)
+ * PARSER UNIVERSEL DES FICHIERS JSON DE GOOGLE MAPS TIMELINE (2024 - 2026)
  */
 function parseGoogleJson(json) {
     const visits = [];
@@ -884,7 +696,6 @@ function setupFilterHandlers() {
 function applyFiltersAndRender() {
     let filtered = [...state.processedVisits];
 
-    // 1. Filtre par lieu (Menu déroulant ou recherche texte)
     const dropdownVal = DOM.placeDropdown ? DOM.placeDropdown.value : 'all';
     const searchVal = DOM.searchInput ? DOM.searchInput.value.trim().toLowerCase() : '';
 
@@ -898,7 +709,6 @@ function applyFiltersAndRender() {
         );
     }
 
-    // 2. Filtre par Période
     const period = DOM.periodSelect ? DOM.periodSelect.value : 'all';
     const now = new Date();
 
@@ -950,7 +760,7 @@ function applyFiltersAndRender() {
 
     state.filteredVisits = filtered;
 
-    // 3. Regroupement PAR JOUR (DailyStat) identique à WorkTimeCalculator.computePayableMinutes
+    // Regroupement PAR JOUR (DailyStat) identique à WorkTimeCalculator.computePayableMinutes
     const daysMap = new Map();
 
     filtered.forEach(v => {
@@ -973,16 +783,10 @@ function applyFiltersAndRender() {
     daysMap.forEach((dayGroup) => {
         const dayVisits = dayGroup.visits.sort((a, b) => a.startTime - b.startTime);
 
-        // Sum of raw minutes for all badgages on that day
         const rawMinutesOfDay = dayVisits.reduce((acc, v) => acc + v.grossMinutes, 0);
-
-        // Lunch deduction calculated for the day (LunchBreakCalculator.kt)
         const lunchDeduction = computeLunchAbsenceMinutes(dayVisits);
-
-        // Depot adjustment
         const depotAdjust = (config.workMode === 'DEPOT') ? config.depot.adjustMin : 0;
 
-        // Net Payable Minutes for the day (WorkTimeCalculator.kt)
         const netPayableMinutesOfDay = Math.max(0, rawMinutesOfDay - lunchDeduction + depotAdjust);
 
         totalPayableMinutesAll += netPayableMinutesOfDay;
@@ -1011,9 +815,6 @@ function applyFiltersAndRender() {
 function renderKPIs(totalMinutes, totalWorkDays) {
     if (DOM.kpiTotalTime) DOM.kpiTotalTime.innerText = formatDuration(totalMinutes);
 
-    // Calcul identique à StatisticsScreen.kt :
-    // dailyWorkMinutes = dailyWorkHours * 60
-    // overtimeMinutes = (totalMinutes - totalWorkDays * dailyWorkMinutes).coerceAtLeast(0)
     const dailyWorkMinutes = config.dailyWorkHours * 60;
     const targetTotalMinutes = totalWorkDays * dailyWorkMinutes;
     const overtimeMinutes = Math.max(0, totalMinutes - targetTotalMinutes);
